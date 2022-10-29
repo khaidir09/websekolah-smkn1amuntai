@@ -1,0 +1,51 @@
+.section-berita-terbaru {
+    .card {
+        border: none;
+    }
+    .card-body {
+        padding: 0 20px;
+
+        @media (max-width: 767px) {
+            padding: 0;
+        }
+    }
+}
+
+.section-berita {
+    a {
+        color: #212529;
+
+        &:hover {
+            color: #004fb3;
+        }
+    }
+
+    .card {
+        border-radius: 8px;
+
+        background-color: #fbfbfb;
+
+        &:hover {
+            box-shadow: 0px 0px 4px rgba(0, 0, 0, 0.25);
+        }
+
+        .img-fluid {
+            border-top-left-radius: 8px;
+            border-top-right-radius: 8px;
+
+            @media screen and (min-width: 1024px) {
+                border-top-left-radius: 8px;
+                border-bottom-left-radius: 8px;
+                border-top-right-radius: 0;
+            }
+        }
+    }
+}
+
+.section-detail-berita {
+    .list-group-item {
+        &:hover {
+            color: #004fb3;
+        }
+    }
+}

@@ -1,0 +1,142 @@
+body {
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+        font-weight: 700;
+        margin-bottom: 0;
+    }
+    h1 {
+        font-size: 56px;
+        line-height: 61.6px;
+    }
+    h2 {
+        font-size: 48px;
+        line-height: 57.6px;
+    }
+    h3 {
+        font-size: 36px;
+        line-height: 43.2px;
+    }
+    h4 {
+        font-size: 24px;
+        line-height: 33.6px;
+    }
+    h5 {
+        font-size: 18px;
+        line-height: 27px;
+    }
+    h6 {
+        font-size: 16px;
+        line-height: 24px;
+    }
+
+    a {
+        color: #181818;
+        text-decoration: none;
+    }
+
+    .btn-primary {
+        background-color: #004fb3;
+        border-radius: 12px;
+        padding: 11px 42px;
+
+        &:hover {
+            background-color: #0070ff;
+        }
+    }
+
+    .btn-secondary {
+        color: #004fb3 !important;
+        background-color: #fff;
+        border-color: #004fb3;
+        border-radius: 12px;
+        padding: 11px 42px;
+
+        &:hover {
+            background-color: #0070ff;
+            color: #fff !important;
+            border-color: #0070ff;
+        }
+    }
+
+    .btn-hapus {
+        color: #fff;
+        background-color: #dc3545;
+        border-radius: 12px;
+        padding: 11px 42px;
+    }
+}
+
+.page-content {
+    margin-top: 100px;
+
+    section {
+        font-family: "Ubuntu", sans-serif;
+        line-height: 24px;
+        color: #181818;
+
+        .img-user {
+            object-fit: cover;
+        }
+
+        .judul {
+            margin-top: 70px;
+            margin-bottom: 35px;
+            color: #004fb3;
+        }
+
+        .judul-halaman {
+            margin-bottom: 35px;
+            color: #fff;
+        }
+
+        .sub-judul {
+            color: #004fb3;
+            margin-top: 30px;
+            margin-bottom: 20px;
+        }
+
+        .text-content {
+            margin-top: 35px;
+            margin-bottom: 0;
+        }
+
+        ol {
+            padding-left: 1rem;
+        }
+
+        .title-blue {
+            color: #004fb3;
+        }
+        .text-orange {
+            color: #ffa600;
+        }
+        .button-cta {
+            margin-top: 35px;
+        }
+
+        .badge {
+            color: #181818;
+        }
+        .bg-custom {
+            background-color: #ffa600;
+        }
+        .text-brown {
+            color: #996300;
+        }
+        .p-large {
+            font-size: 18px;
+        }
+
+        .card-header {
+            background-color: #ffa600;
+        }
+
+        .background-judul-halaman {
+            background-color: #004fb3;
+        }
+    }
+}

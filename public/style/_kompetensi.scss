@@ -1,0 +1,29 @@
+.section-kompetensi {
+    .judul {
+        margin-top: 70px;
+    }
+    .nav-link {
+        color: #181818;
+        padding-top: 5px;
+        padding-bottom: 5px;
+
+        &:hover {
+            color: #181818;
+        }
+    }
+    .nav-pills {
+        background-color: #ffa600;
+        border-radius: 12px;
+        padding: 15px 50px;
+    }
+
+    .nav-pills .nav-link.active,
+    .nav-pills .show > .nav-link {
+        color: #004fb3;
+        background: #fbfbfb;
+        border-radius: 20px;
+    }
+    .subtitle {
+        color: #996300;
+    }
+}
