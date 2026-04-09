@@ -37,6 +37,7 @@
               class="list-group-item list-group-item-action bg-transparent second-text {{ (request()->is('admin')) ? 'fw-bold' : '' }}"
               >Dashboard</a
             >
+            @if(Auth::user()->status != 'OSIS')
             <a
               href="#collapseTentang"
               class="list-group-item list-group-item-action bg-transparent second-text dropdown-toggle {{ (request()->is(['admin/informasi-umum*', 'admin/sejarah*', 'admin/sarana*', 'admin/prestasi*', 'admin/organisasi*', 'admin/kompetensi*', 'admin/guru*', 'admin/mata-pelajaran*', 'admin/ekstrakurikuler*', 'admin/tas*', 'admin/siswa*', 'admin/classroom*'])) ? 'fw-bold' : '' }}"
@@ -84,6 +85,7 @@
                 <a href="{{ route('ekstrakurikuler.index') }}">Ekstrakurikuler</a>
               </li>
             </ul>
+            @endif
             <a
               href="#collapsePublikasi"
               class="list-group-item list-group-item-action bg-transparent second-text dropdown-toggle {{ (request()->is(['admin/berita*', 'admin/banner*', 'admin/informasi*', 'admin/download*', 'admin/agenda*', 'admin/galeri-video*'])) ? 'fw-bold' : '' }}"
@@ -100,6 +102,7 @@
               <li>
                 <a href="{{ route('berita.index') }}">Berita Sekolah</a>
               </li>
+              @if(Auth::user()->status != 'OSIS')
               <li>
                 <a href="{{ route('banner.index') }}">Banner</a>
               </li>
@@ -112,7 +115,9 @@
               <li>
                 <a href="{{ route('galeri-video.index') }}">Galeri Video</a>
               </li>
+              @endif
             </ul>
+            @if(Auth::user()->status != 'OSIS')
             <a
               href="{{ route('user.index') }}"
               class="list-group-item list-group-item-action bg-transparent second-text {{ (request()->is('admin/user*')) ? 'fw-bold' : '' }}"
@@ -123,6 +128,7 @@
               class="list-group-item list-group-item-action bg-transparent second-text {{ (request()->is('admin/saran')) ? 'fw-bold' : '' }}"
               >Keluhan & Saran</a
             >
+            @endif
             <a
               href="{{ route('home') }}"
               class="list-group-item list-group-item-action bg-transparent text-danger fw-bold"
