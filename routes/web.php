@@ -101,26 +101,30 @@ Route::get('/galeri-video/{id}/{slug}', [VideoController::class, 'details'])->na
 Route::get('/saran', [SaranController::class, 'index'])->name('saran');
 Route::post('/saran', [SaranController::class, 'store'])->name('saran-store');
 
-Route::resource('/admin/informasi', AdminDashboardInformasiController::class);
-Route::resource('/admin/berita', AdminDashboardBeritaController::class);
-Route::resource('/admin/sejarah', AdminDashboardHistoryController::class);
-Route::resource('/admin/prestasi', AdminDashboardPrestasiController::class);
-Route::resource('/admin/banner', AdminDashboardBannerController::class);
-Route::resource('/admin/agenda', AdminDashboardAgendaController::class);
-Route::resource('/admin/mata-pelajaran', AdminDashboardCourseController::class);
-Route::resource('/admin/ekstrakurikuler', AdminDashboardEkstrakurikulerController::class);
-Route::resource('/admin/download', AdminDashboardDownloadController::class);
-Route::resource('/admin/user', AdminDashboardUserController::class);
-Route::resource('/admin/guru', AdminDashboardGuruController::class);
-Route::resource('/admin/siswa', AdminDashboardSiswaController::class);
-Route::resource('/admin/tas', AdminDashboardTasController::class);
-Route::resource('/admin/classroom', AdminDashboardClassRoomController::class);
-Route::resource('/admin/organisasi', AdminDashboardOrganizationController::class);
-Route::resource('/admin/galeri-video', AdminDashboardVideoController::class);
+Route::prefix('admin')->middleware(['auth', 'ensureAdminOrOsis'])->group(function() {
+    Route::get('/', [AdminDashboardController::class, 'index'])->name('admin-dashboard');
+    Route::resource('informasi', AdminDashboardInformasiController::class);
+    Route::resource('berita', AdminDashboardBeritaController::class);
+});
+
+Route::prefix('admin')->middleware('ensureUserRole:admin')->group(function() {
+    Route::resource('sejarah', AdminDashboardHistoryController::class);
+    Route::resource('prestasi', AdminDashboardPrestasiController::class);
+    Route::resource('banner', AdminDashboardBannerController::class);
+    Route::resource('agenda', AdminDashboardAgendaController::class);
+    Route::resource('mata-pelajaran', AdminDashboardCourseController::class);
+    Route::resource('ekstrakurikuler', AdminDashboardEkstrakurikulerController::class);
+    Route::resource('download', AdminDashboardDownloadController::class);
+    Route::resource('user', AdminDashboardUserController::class);
+    Route::resource('guru', AdminDashboardGuruController::class);
+    Route::resource('siswa', AdminDashboardSiswaController::class);
+    Route::resource('tas', AdminDashboardTasController::class);
+    Route::resource('classroom', AdminDashboardClassRoomController::class);
+    Route::resource('organisasi', AdminDashboardOrganizationController::class);
+    Route::resource('galeri-video', AdminDashboardVideoController::class);
+});
 
 Route::prefix('admin')->namespace('Admin')->middleware('ensureUserRole:admin')->group(function () {
-    Route::get('/', [AdminDashboardController::class, 'index'])->name('admin-dashboard');
-
     Route::get('/informasi-umum', [AdminDashboardInformasiUmumController::class, 'index'])->name('dashboard-informasi-umum');
 
     Route::get('/sambutan-kepsek/{id}', [AdminDashboardSambutanController::class, 'detail'])->name('dashboard-sambutan-detail');

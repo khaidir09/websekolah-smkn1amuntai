@@ -66,5 +66,6 @@ class Kernel extends HttpKernel
         'ensureGuruStatus' => \App\Http\Middleware\EnsureGuruStatus::class,
         'ensureStaffStatus' => \App\Http\Middleware\EnsureStaffStatus::class,
         'ensureSiswaStatus' => \App\Http\Middleware\EnsureSiswaStatus::class,
+        'ensureAdminOrOsis' => \App\Http\Middleware\EnsureAdminOrOsis::class,
     ];
 }
