@@ -130,10 +130,14 @@
             >
             @endif
             <a
-              href="{{ route('home') }}"
+              href="{{ route('logout') }}"
+              onclick="event.preventDefault(); document.getElementById('logout-form').submit();"
               class="list-group-item list-group-item-action bg-transparent text-danger fw-bold"
               >Keluar</a
             >
+            <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
+                @csrf
+            </form>
           </div>
         </div>
         <!-- /#sidebar-wrapper -->
