@@ -1,0 +1,183 @@
+# Modernisasi Tech Stack SMKN 1 Amuntai — Rencana Implementasi
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Goal:** Memisahkan aplikasi dari monolit Laravel 8 / Blade / Bootstrap+jQuery+Vue 2 menjadi backend Laravel modern (API + panel Filament) dan frontend Nuxt (portal publik + akun siswa/TAS), setelah lebih dulu menambal celah keamanan yang sedang aktif di produksi.
+
+**Architecture:** Dua aplikasi dalam satu repo.
+- **`/` (Laravel):** API JSON `/api/v1/*` (Sanctum, cookie SPA), panel Filament `/admin` (admin + OSIS) dan `/guru` (guru/wali kelas), peran lewat spatie/laravel-permission + Policies.
+- **`frontend/` (Nuxt 4, SSR):** semua URL publik dengan pola lama, dan area akun `/siswa/*` dan `/TAS/*` yang memanggil API.
+
+Keduanya berada di bawah satu domain induk sekolah agar cookie Sanctum bisa dibagi. Skema database tetap.
+
+**Tech Stack (target):**
+- Backend: PHP 8.3+, Laravel 13, Sanctum, Fortify (mode headless), spatie/laravel-permission, Filament 5, Scramble (OpenAPI), Pest, Sentry Laravel 4.
+- Frontend: Nuxt 4 (Vue 3, TypeScript), Tailwind CSS 4, `nuxt-auth-sanctum`, `@nuxtjs/sitemap`, Vitest, Playwright, `@sentry/nuxt`.
+
+*Versi berasal dari laporan Antigravity (Des 2026). Kunci ulang versinya saat tiap fase dimulai.*
+
+**Spec:** Keputusan pengguna (2026-12-10): **Opsi C**, ditambah laporan opsi Antigravity yang ringkasannya ada di bawah. Nuxt dipilih, bukan Next.js, karena proyek ini sudah memakai Vue dan template Vue paling dekat dengan Blade. Kalau mau Next.js, Fase 5–6 cukup diganti ke padanan React-nya.
+
+## Opsi yang Dipertimbangkan
+
+| Opsi | Stack | Effort (1 dev) | Hosting | SEO | Catatan |
+|---|---|---|---|---|---|
+| A | Laravel 13 + Livewire 4 + Filament 5 + Tailwind 4 + Vite | M, 5–7 minggu | Shared hosting / VPS 1 GB | Sangat baik (SSR Blade) | Sekitar 60% kode domain tetap dipakai. SDM sekolah cukup paham PHP. |
+| B | Laravel 13 + Inertia 3 + Vue 3/React | L, 9–13 minggu | VPS 2 GB jika pakai SSR | Sedang, jadi baik kalau ada daemon Node SSR | 149 view harus ditulis ulang |
+| **C (dipilih)** | Laravel API (Sanctum) + Nuxt 4/Next 16 + Filament | L–XL, 12–16 minggu | 2 layanan / VPS 2–4 GB | Sangat baik | Berlebihan untuk app ±5.000 LOC |
+| D | Rewrite Next.js 16 + Payload/Drizzle | XL, 16–22 minggu | VPS Node + object storage | Sangat baik | Risiko migrasi data dan hash password paling tinggi |
+
+Pengguna memilih **C**. Risiko yang dicatat Antigravity untuk opsi ini, dan jawaban rencana ini:
+- *Dua aplikasi dan dua pipeline deploy* → satu repo, satu workflow CI dengan dua job (Fase 7).
+- *Auth lintas domain* → API dan frontend di bawah domain induk yang sama, memakai cookie SPA Sanctum, bukan token (Fase 2).
+- *Konten basi karena cache SSR* → `routeRules` SWR yang pendek, ditambah webhook purge saat Filament menyimpan konten (Fase 5).
+- *Pemelihara harus paham PHP dan JS* → panel admin dan guru tetap di PHP (Filament). Nuxt hanya memegang tampilan publik dan akun siswa/TAS.
+
+## Global Constraints
+
+- Pola URL publik tidak boleh berubah: `/berita-sekolah/{id}/{slug}`, `/informasi-sekolah/{id}/{slug}`, `/program-keahlian/{id}/{slug}`, `/galeri-video/{id}/{slug}`, dan semua URL profil di `routes/web.php:75-98`.
+- Data produksi (tabel `users` dan semua tabel konten) serta file di `storage/app/public/assets/*` harus utuh. Akun lama tetap bisa login dengan password lama.
+- Hosting target: satu VPS (≥ 2 GB RAM). Nginx → PHP-FPM untuk `api.<domain>` dan `admin.<domain>` (Laravel + Filament), dan Node (systemd) untuk `www.<domain>` (Nuxt SSR). Ketiganya di bawah domain induk sekolah yang sama. `<domain>` = `smkn1amuntai.sch.id` (dikonfirmasi pengguna 2026-12-10).
+- Kontrak API: semua endpoint di bawah `/api/v1`, respons lewat Laravel API Resources, list memakai pagination `{data, links, meta}`, error validasi memakai format bawaan Laravel 422. Kontrak didokumentasikan oleh Scramble di `/docs/api`.
+- Auth frontend: cookie SPA Sanctum (`SANCTUM_STATEFUL_DOMAINS=www.<domain>`, `SESSION_DOMAIN=.<domain>`), bukan token di localStorage.
+- Nama peran yang ada sekarang: `users.is_admin` (bool), `users.status` ∈ {`Siswa`, `Guru`, `TAS`, `OSIS`}. Wali kelas adalah guru yang `class_rooms_id`-nya menunjuk ke kelas yang dibinanya (`User::classroom()` belongsTo `class_rooms_id`).
+- Bahasa UI: Indonesia.
+
+## Review Focus
+
+1. **Siswa/guru/TAS mengirim field terlarang saat update profil sendiri** (`status`, `class_rooms_id`, `is_admin`, `email_verified_at`). Field ini harus diabaikan. Diuji di Task 3.
+2. **Pengunjung anonim membuka URL panel** (`/admin/*`, `/guru/*`, `/TAS/*`, `/siswa/*`). Harus diarahkan ke `/login`, bukan dapat 200 atau 500. Diuji di Task 2. Di stack baru, test yang sama ditulis ulang untuk `/api/v1/me/*` (harus 401) dan middleware Nuxt (harus redirect ke `/login`) di Fase 6.
+3. **Guru membuka atau mengubah data milik guru atau kelas lain** lewat ID di URL. Harus dapat 403 atau 404. Diuji di Task 4.
+4. **Parameter `{redirect}` di route foto profil/akun diisi nama route sembarang.** Harus 404, bukan redirect ke route itu. Diuji di Task 3.
+5. **Upload file non-gambar (`.php`, `.svg`, >2 MB) ke galeri atau foto profil.** Harus ditolak validasi. Diuji di Task 5.
+
+---
+
+## Peta Fase
+
+Fase 0 ditulis rinci di bawah karena bisa dikerjakan langsung, tidak bergantung pada pilihan stack, dan menutup celah yang aktif di produksi. Fase 1–7 masing-masing akan punya rencana rinci sendiri setelah fase sebelumnya selesai.
+
+Selama Fase 1–5, aplikasi Blade lama tetap melayani pengguna. Peralihan dilakukan sekali di Fase 7, sehingga tidak ada masa ketika dua versi UI hidup bersamaan di produksi.
+
+| Fase | Isi | Deliverable yang bisa diverifikasi |
+|---|---|---|
+| **0** | Lingkungan test, baseline skema, hotfix keamanan di Laravel 8 | Task 1–6 di bawah; semua test hijau; bisa di-deploy ke produksi lama |
+| 1 | Backend Laravel 13 dari skeleton baru: porting model, migrasi, dan seeder; hapus `laravel/ui`, `breeze`, `doctrine/dbal`, `fideloper/proxy`, `fruitcake/laravel-cors`, `facade/ignition`, `fzaninotto/faker`, `yajra/datatables`; Sentry 4; perbaiki FK wilayah di `User` (`origin_provinces_id` dkk.); pasang Sanctum dan Scramble | `composer audit` bersih; test Fase 0 yang masih relevan (factory, slug, upload) hijau; `/docs/api` terbuka |
+| 2 | Auth & peran: Fortify headless (login, registrasi siswa, reset, verifikasi email sebagai endpoint JSON), cookie SPA Sanctum, spatie/laravel-permission dengan peran `admin`, `osis`, `guru`, `wali_kelas`, `tas`, `siswa`, command `roles:migrate-legacy` dari `is_admin`/`status`, Policies untuk tiap model | Jumlah akun per peran di salinan DB produksi = distribusi lama; `AuthorizationMatrixTest` hijau; akun lama bisa login lewat `POST /login` dengan password lama |
+| 3 | Panel Filament `/admin` (semua Resource + Settings page untuk konten tunggal; OSIS hanya Berita & Informasi) dan `/guru` (e-learning milik sendiri, siswa kelas binaan); RichEditor + purifier; upload dengan validasi MIME/ukuran; hook `saved`/`deleted` memanggil `ContentChanged` event | Test Filament CRUD + otorisasi per peran; skenario Task 3–5 Fase 0 lulus di panel baru |
+| 4 | API publik read-only `/api/v1`: `home`, `news`, `informations`, `agendas`, `achievements`, `competencies`, `facilities`, `videos`, `teachers`, `staff`, `pages/{sambutan,sejarah,visi-misi,tata-tertib,lambang,kalender,struktur,akreditasi}`, `regions/*`; `POST /api/v1/suggestions` dengan rate limit + Turnstile; query `HomeController` diganti `latest()->limit()` + satu query agregat ber-cache | Contract test per endpoint (struktur JSON + 404 untuk ID/slug salah); `home` ≤ 8 query; spesifikasi OpenAPI dari Scramble di-commit |
+| 5 | `frontend/` Nuxt 4 portal publik: semua URL publik lama di-port 1:1, `useSeoMeta` per halaman (title, description, OG image, canonical), JSON-LD `EducationalOrganization`/`NewsArticle`, sitemap, `routeRules` SWR 60 detik + endpoint `/api/_purge` yang dipanggil listener `ContentChanged` | Playwright: setiap URL di daftar lama → 200 dan `<title>` sesuai konten; Lighthouse SEO ≥ 95; preview WhatsApp/Facebook menampilkan judul dan gambar berita; konten baru tampil ≤ 60 detik setelah disimpan di Filament |
+| 6 | Area akun Nuxt: `/login`, `/register`, `/siswa/{dashboard,akun-saya,informasi-pribadi,foto-profil}`, `/TAS/{akun-saya,foto-profil}`, `/e-learning/{id}`, `/download`; API `/api/v1/me`, `/me/profile`, `/me/personal-info`, `/me/avatar` dengan whitelist field dari Task 3 Fase 0; dropdown wilayah bertingkat | API: 401 untuk tamu, field terlarang diabaikan (test Task 3 di-port); Playwright: siswa menyimpan informasi pribadi di viewport 375 px |
+| 7 | Deploy & peralihan: VPS (Nginx + PHP-FPM + Node/systemd), CI GitHub Actions dengan job `backend` (Pint, Larastan, Pest) dan `frontend` (lint, Vitest, build, Playwright), backup terjadwal, security headers, dokumentasi serah terima, dry-run di staging dengan snapshot produksi; hapus semua view Blade publik dan route `web.php` lama | CI hijau; dry-run tanpa error; checklist pasca-peralihan: login 5 peran, publikasi 1 berita, sitemap, SSL, Sentry di kedua aplikasi |
+
+Pengganti paket: `yajra/datatables` → Filament Tables; `azishapidin/indoregion` → `laravolt/indonesia` atau `creasi/laravel-nusa`, dengan ID wilayah lama dipetakan dan diverifikasi (keputusan di Fase 1); CKEditor CDN → Filament RichEditor + purifier; Livewire 2 + Bootstrap + jQuery + Vue 2 → Nuxt 4 + Tailwind 4; Mix → dihapus; PHPUnit 9 → Pest.
+
+---
+
+## Fase 0 — Hotfix Keamanan & Baseline (Laravel 8)
+
+**Prasyarat dari pengguna:** dump **skema saja** dari DB produksi, misalnya `mysqldump --no-data --routines smkn1amuntai > schema.sql`. Repo hanya berisi 13 migrasi (wilayah + ALTER `users` + `class_rooms`). Tabel inti seperti `users`, `news`, `informations`, `elearnings` dan lainnya tidak punya migrasi. Tanpa dump ini, test tidak bisa membuat database.
+
+### Task 1: Lingkungan test (PHP 8.1 + MySQL 8) dan baseline skema
+
+**Files:**
+- Create: `docker-compose.test.yml` (service `app` image `php:8.1-cli` + ekstensi `pdo_mysql`, `gd`, `zip`; service `db` image `mysql:8.0`, database `smkn1_test`)
+- Create: `database/schema/mysql-schema.dump` (dari dump produksi; hapus baris `migrations` lalu isi ulang dengan nama ke-13 migrasi yang ada agar `migrate` tidak menjalankannya lagi)
+- Modify: `phpunit.xml` (`DB_CONNECTION=mysql`, `DB_HOST=db`, `DB_DATABASE=smkn1_test`)
+- Modify: `database/factories/UserFactory.php` (tambah default `status => 'Siswa'`, `is_admin => false`, dan state `admin()`, `osis()`, `guru(?int $classRoomId = null)`, `tas()`, `siswa(?int $classRoomId = null)`)
+- Modify: `tests/TestCase.php` (pakai `RefreshDatabase` di test yang butuh DB)
+
+**Interfaces:**
+- Produces: perintah test `docker compose -f docker-compose.test.yml run --rm app php artisan test`, disebut **`TEST`** di task berikutnya. Juga state factory `User::factory()->admin()|osis()|guru($kelasId)|tas()|siswa($kelasId)`.
+
+- [ ] **Step 1:** Jalankan `docker compose -f docker-compose.test.yml run --rm app composer install`. Expected: `vendor/` terpasang tanpa error platform.
+- [ ] **Step 2:** Jalankan **`TEST`**. Expected: 5 test Auth bawaan Breeze dan 2 `ExampleTest` jalan. Catat yang gagal sebagai baseline di pesan commit. Jangan diperbaiki di task ini kecuali gagalnya karena skema.
+- [ ] **Step 3:** Tambah `tests/Feature/Security/FactorySmokeTest.php` dengan `test_role_states_persist`: buat satu user per state, lalu assert `status` = `'Guru'`/`'TAS'`/`'OSIS'`/`'Siswa'`, `is_admin` = true hanya untuk `admin()`, dan `guru($k)->class_rooms_id === $k`. Jalankan **`TEST`**, expected PASS.
+- [ ] **Step 4:** Commit: `test: add MySQL test environment, schema baseline, role factory states`
+
+### Task 2: Kunci akses route panel
+
+**Files:**
+- Modify: `routes/web.php:110` dan `:127` → `middleware(['auth', 'ensureUserRole:admin'])`
+- Modify: `routes/web.php:171-172` → pindahkan kedua `Route::resource` ke dalam grup `/guru` di `:174`. **Nama route dan URI tetap sama** (`elearning.*`, `siswa-kelas.*`, `/guru/elearning`, `/guru/siswa-kelas`). Caranya: daftarkan resource tanpa prefix ganda, misalnya `Route::resource('elearning', …)` di dalam grup ber-prefix `guru`.
+- Modify: `routes/web.php:174,181,188` → tambahkan `auth` di depan middleware peran
+- Modify: `app/Http/Middleware/EnsureUserRole.php:20` → jika `$user === null`, `abort(403)` (lapis kedua; normalnya `auth` sudah me-redirect)
+- Test: `tests/Feature/Security/RouteAccessTest.php`
+
+**Interfaces:**
+- Consumes: **`TEST`**, factory states (Task 1)
+
+- [ ] **Step 1: Tulis test yang gagal.** Buat `test_guest_is_redirected_to_login` dengan data provider berisi URI `/admin`, `/admin/berita`, `/admin/user`, `/admin/sarana`, `/guru/elearning`, `/guru/siswa-kelas`, `/guru/akun-saya`, `/TAS/akun-saya`, `/siswa/dashboard`. Assert `assertRedirect('/login')`. Buat juga `test_siswa_gets_403_on_admin_and_guru`: siswa terverifikasi membuka `/admin/user` dan `/guru/elearning`, lalu assert 403 atau redirect ke `/`, sesuai perilaku middleware status yang ada (`EnsureGuruStatus` me-redirect ke `/`, jadi assert `assertRedirect('/')` untuk `/guru/*`).
+- [ ] **Step 2:** Jalankan **`TEST` --filter RouteAccessTest**. Expected: FAIL. `/guru/elearning` mengembalikan 200 dan `/admin/user` mengembalikan 500.
+- [ ] **Step 3:** Ubah route dan middleware sesuai daftar Files.
+- [ ] **Step 4:** Jalankan **`TEST`**. Expected: PASS. Jalankan juga `php artisan route:list --name=elearning`: nama dan URI tidak berubah.
+- [ ] **Step 5:** Commit: `fix(security): require auth on admin, guru, TAS, siswa route groups`
+
+### Task 3: Hentikan mass-assignment pada update profil sendiri
+
+Enam controller (`{Guru,Siswa,TAS}/DashboardAkunSayaController@update`, `{Guru,Siswa,TAS}/DashboardFotoProfilController@update`, ditambah `Siswa/DashboardInformasiPribadiController@update`) memanggil `Auth::user()->update($request->all())`. Akibatnya siswa bisa mengirim `status=OSIS` lalu masuk `/admin/berita`, dan guru bisa mengubah `class_rooms_id` sendiri untuk membuka data kelas lain. `$fillable` di `User` **tidak** diubah, karena admin (`DashboardUserController:77`) dan registrasi memang butuh field itu.
+
+**Files:**
+- Create: `app/Http/Requests/Profile/UpdateOwnAccountRequest.php`, `UpdateOwnPhotoRequest.php`, `UpdateStudentPersonalInfoRequest.php`
+- Modify: ketujuh method `update` di atas → `$item->update($request->validated())`. Password di-hash hanya jika diisi.
+- Modify: route `POST …/{redirect}` → tambahkan `->where('redirect', '<regex nama route yang sah>')`. Nama yang sah adalah route GET halaman asal: `dashboard-akun-saya`, `dashboard-foto-profil`, `tas-akun-saya`, `tas-foto-profil`, `siswa-akun-saya`, `siswa-informasi-pribadi`, `siswa-foto-profil`. Cocokkan dengan nilai yang benar-benar dikirim view; cek dengan `grep -rn "akun-saya-update\|foto-profil-update\|informasi-pribadi-update" resources/views`.
+- Test: `tests/Feature/Security/SelfProfileUpdateTest.php`
+
+**Interfaces:**
+- Produces: `UpdateOwnAccountRequest::rules(): array`, `UpdateOwnPhotoRequest::rules(): array`, `UpdateStudentPersonalInfoRequest::rules(): array`. Whitelist field = nama `<input>` di view masing-masing (`pages/{guru,siswa,tas}/akun-saya.blade.php`, `foto-profil.blade.php`, `pages/siswa/informasi-pribadi.blade.php`), **dikurangi** `status`, `is_admin`, `class_rooms_id`, `email_verified_at`, `remember_token`. Aturan yang ditetapkan: `nisn` `digits:10`; `nik`, `father_nik`, `mother_nik` `nullable|digits:16`; `password` `nullable|min:8|confirmed` jika form punya konfirmasi (kalau tidak ada, cukup `nullable|min:8`); `photo` `required|image|mimes:jpg,jpeg,png,webp|max:2048`.
+
+- [ ] **Step 1: Tulis test yang gagal**:
+  - `test_siswa_cannot_escalate_status_via_personal_info`: siswa POST `route('siswa-informasi-pribadi-update', 'siswa-informasi-pribadi')` dengan `status=OSIS`, `class_rooms_id=999`, `religion=Islam`. Assert `fresh()->status === 'Siswa'`, `class_rooms_id` tidak berubah, `religion === 'Islam'`.
+  - `test_siswa_cannot_escalate_via_akun_saya` dan `test_tas_cannot_escalate_via_akun_saya`: kirim `status=OSIS` ke route update masing-masing, lalu assert status tidak berubah.
+  - `test_guru_cannot_change_own_class_room`: guru dengan `class_rooms_id=$k1` mengirim `class_rooms_id=$k2`, lalu assert tetap `$k1`.
+  - `test_photo_update_rejects_redirect_to_arbitrary_route`: POST ke `/siswa/foto-profil/admin-dashboard`, lalu assert 404.
+  - `test_osis_escalated_siswa_cannot_open_admin_berita`: jalankan skenario eskalasi, lalu GET `/admin/berita` → 403.
+- [ ] **Step 2:** Jalankan **`TEST` --filter SelfProfileUpdateTest**. Expected: FAIL pada assertion status dan kelas.
+- [ ] **Step 3:** Implementasikan tiga FormRequest, ubah tujuh method, dan tambahkan constraint `{redirect}`.
+- [ ] **Step 4:** Jalankan **`TEST`**. Expected: semua PASS, termasuk Task 2.
+- [ ] **Step 5:** Commit: `fix(security): whitelist self-editable profile fields, constrain redirect param`
+
+### Task 4: Kepemilikan e-learning dan batas kelas wali kelas
+
+**Files:**
+- Modify: `app/Http/Controllers/Guru/DashboardElearningController.php`. `edit`/`update`/`destroy` memakai `Elearning::where('users_id', Auth::id())->findOrFail($id)`. `update` memakai `$request->only(['judul_materi','courses_id','class','competencies_id'])` ditambah `document` jika ada file baru (validasi `file|mimes:pdf,doc,docx,ppt,pptx|max:10240`). `destroy` menghapus record dan file `document` dari disk `public`. Perbaiki juga `editColumn('created_at')`: tampilkan `$item->created_at->format('d-m-Y')`, bukan `date('d-m-Y')`.
+- Modify: `app/Http/Controllers/Guru/DashboardSiswaController.php`. `show`/`edit` memakai `User::where('status','Siswa')->where('class_rooms_id', Auth::user()->class_rooms_id)->findOrFail($id)`. Guru tanpa `class_rooms_id` → `abort(403)`. Daftarkan resource ini dengan `->only(['index','show','edit'])`, karena method lain tidak ada di controller. Jika view `edit` mem-POST ke `update`, tambahkan `'update'` ke `only` dan implementasikan dengan whitelist dari `UpdateStudentPersonalInfoRequest` (Task 3).
+- Test: `tests/Feature/Security/GuruScopeTest.php`
+
+**Interfaces:**
+- Consumes: `UpdateStudentPersonalInfoRequest` (Task 3), factory `guru($k)`, `siswa($k)` (Task 1)
+
+- [ ] **Step 1: Tulis test yang gagal**: `test_guru_cannot_edit_other_guru_elearning` (GET edit → 404, PUT update → 404, record tidak berubah); `test_guru_can_delete_own_elearning` (DELETE → redirect, record hilang, `Storage::disk('public')->assertMissing($path)`); `test_wali_kelas_cannot_view_student_of_other_class` (`siswa($k2)` dibuka oleh `guru($k1)` → 404); `test_wali_kelas_can_view_own_student` → 200.
+- [ ] **Step 2:** Jalankan **`TEST` --filter GuruScopeTest**. Expected: FAIL.
+- [ ] **Step 3:** Implementasikan perubahan sesuai daftar Files.
+- [ ] **Step 4:** Jalankan **`TEST`**. Expected: PASS.
+- [ ] **Step 5:** Commit: `fix(security): scope guru e-learning and class students to owner`
+
+### Task 5: Hapus galeri lewat DELETE dan validasi upload
+
+**Files:**
+- Modify: `routes/web.php:153,167` → `Route::delete('sarana/gallery/{id}', …)` dan `Route::delete('kompetensi/gallery/{id}', …)` dengan nama route yang sama (`dashboard-sarana-gallery-delete`, `dashboard-kompetensi-gallery-delete`)
+- Modify: view pemanggilnya (`grep -rn "gallery-delete" resources/views`): ganti `<a href>` dengan `<form method="POST">@csrf @method('DELETE')` plus `onsubmit="return confirm('Hapus gambar?')"`
+- Modify: `Admin/DashboardSaranaController@uploadGallery`, `@deleteGallery`, `Admin/DashboardKompetensiController@uploadGambar`, `@deleteGambar`. Upload divalidasi `required|image|mimes:jpg,jpeg,png,webp|max:2048`. Delete juga menghapus file fisik dari disk `public`.
+- Test: `tests/Feature/Security/GalleryTest.php`
+
+- [ ] **Step 1: Tulis test yang gagal**: `test_gallery_delete_via_get_is_not_allowed` (GET `/admin/sarana/gallery/delete/1` → 404/405); `test_admin_deletes_gallery_image_via_delete` (record dan file hilang); `test_gallery_upload_rejects_php_and_svg` (`UploadedFile::fake()->create('x.php')` dan `create('x.svg', 10, 'image/svg+xml')` → `assertSessionHasErrors`, tidak ada record baru); `test_gallery_upload_rejects_over_2mb`.
+- [ ] **Step 2:** Jalankan **`TEST` --filter GalleryTest**. Expected: FAIL.
+- [ ] **Step 3:** Implementasikan perubahan sesuai daftar Files.
+- [ ] **Step 4:** Jalankan **`TEST`**. Expected: PASS.
+- [ ] **Step 5:** Commit: `fix(security): delete gallery images via DELETE, validate uploads`
+
+### Task 6: Bersihkan auth ganda dan bug slug berita
+
+**Files:**
+- Modify: `routes/web.php:198` → hapus `Auth::routes(['verify' => true]);`
+- Modify: `app/Http/Controllers/Admin/DashboardBeritaController.php:131` → `Str::slug($request->title)`
+- Test: `tests/Feature/Security/AuthRoutesTest.php`, `tests/Feature/Admin/BeritaSlugTest.php`
+
+- [ ] **Step 1: Tulis test yang gagal**: `test_no_route_points_to_missing_controller`: iterasi `Route::getRoutes()`, untuk setiap action `Controller@method`, assert `class_exists` dan `method_exists`. `test_berita_update_slug_follows_title`: admin update berita dengan `title='Juara LKS 2026'`, lalu assert `slug === 'juara-lks-2026'`.
+- [ ] **Step 2:** Jalankan **`TEST`**. Expected: FAIL. Test pertama menyebut `Auth\LoginController` dan kawan-kawan, test kedua slug-nya kosong.
+- [ ] **Step 3:** Terapkan dua perubahan di atas. Cek bahwa `verification.notice`, `password.request`, `login`, `logout` masih ada dan berasal dari `routes/auth.php`.
+- [ ] **Step 4:** Jalankan **`TEST`**. Expected: semua test Fase 0 PASS.
+- [ ] **Step 5:** Commit: `fix: remove duplicate laravel/ui auth routes, fix berita slug source`
+
+**Selesai Fase 0:** deploy ke produksi lama. Lalu tulis plan rinci Fase 1. Skenario di `tests/Feature/Security/*` menjadi daftar kasus yang wajib di-port ke panel Filament (Fase 3) dan API `/me` (Fase 6).
