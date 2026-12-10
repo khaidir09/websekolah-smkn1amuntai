@@ -1,0 +1,257 @@
+-- =====================================================================
+-- SKEMA SEMENTARA (PROVISIONAL) — HANYA UNTUK TEST.
+-- Direkonstruksi 2026-12-10 dari app/Models ($fillable, SoftDeletes, relasi)
+-- karena tabel inti tidak punya migrasi di repo dan dump produksi belum ada.
+-- GANTI file ini dengan `mysqldump --no-data` produksi segera setelah tersedia.
+-- Tabel wilayah, class_rooms, dan kolom users tambahan sengaja TIDAK ada di sini:
+-- 13 migrasi di database/migrations dijalankan di atas skema ini.
+-- =====================================================================
+
+DROP TABLE IF EXISTS `migrations`;
+CREATE TABLE `migrations` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `migration` varchar(255) NOT NULL,
+  `batch` int NOT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+DROP TABLE IF EXISTS `users`;
+CREATE TABLE `users` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `name` varchar(255) NOT NULL,
+  `email` varchar(255) NOT NULL,
+  `email_verified_at` timestamp NULL DEFAULT NULL,
+  `password` varchar(255) NOT NULL,
+  `is_admin` tinyint(1) NOT NULL DEFAULT 0,
+  `status` varchar(255) NULL DEFAULT NULL,
+  `avatar` varchar(255) NULL,
+  `nip` varchar(255) NULL,
+  `nisn` varchar(255) NULL,
+  `phone_number` varchar(255) NULL,
+  `address` text NULL,
+  `competencies_id` bigint unsigned NULL,
+  `class_rooms_id` bigint unsigned NULL,
+  `status_pegawai` varchar(255) NULL,
+  `origin_provinces_id` int NULL,
+  `origin_regencies_id` int NULL,
+  `origin_districts_id` int NULL,
+  `remember_token` varchar(100) NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `users_email_unique` (`email`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+DROP TABLE IF EXISTS `password_resets`;
+CREATE TABLE `password_resets` (
+  `email` varchar(255) NOT NULL,
+  `token` varchar(255) NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  KEY `password_resets_email_index` (`email`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+DROP TABLE IF EXISTS `failed_jobs`;
+CREATE TABLE `failed_jobs` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `uuid` varchar(255) NOT NULL,
+  `connection` text NOT NULL,
+  `queue` text NOT NULL,
+  `payload` longtext NOT NULL,
+  `exception` longtext NOT NULL,
+  `failed_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `failed_jobs_uuid_unique` (`uuid`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+DROP TABLE IF EXISTS `abouts`;
+CREATE TABLE `abouts` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `sambutan` longtext NULL, `photo` varchar(255) NULL, `visi` longtext NULL, `misi` longtext NULL,
+  `tujuan` longtext NULL, `sasaran` longtext NULL, `lambang` varchar(255) NULL, `lagu` varchar(255) NULL,
+  `jam` varchar(255) NULL, `kalender` varchar(255) NULL,
+  `kelas_10` int NULL, `kelas_10_mm` int NULL, `kelas_10_tkj` int NULL, `kelas_10_bdp` int NULL, `kelas_10_akl` int NULL, `kelas_10_otkp` int NULL, `kelas_10_fkk` int NULL,
+  `kelas_11` int NULL, `kelas_11_mm` int NULL, `kelas_11_tkj` int NULL, `kelas_11_bdp` int NULL, `kelas_11_akl` int NULL, `kelas_11_otkp` int NULL, `kelas_11_fkk` int NULL,
+  `kelas_12` int NULL, `kelas_12_mm` int NULL, `kelas_12_tkj` int NULL, `kelas_12_bdp` int NULL, `kelas_12_akl` int NULL, `kelas_12_otkp` int NULL, `kelas_12_fkk` int NULL,
+  `created_at` timestamp NULL DEFAULT NULL, `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+DROP TABLE IF EXISTS `achievements`;
+CREATE TABLE `achievements` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `name` varchar(255) NOT NULL, `tingkat` varchar(255) NULL, `year` varchar(255) NULL, `photo` varchar(255) NULL,
+  `created_at` timestamp NULL DEFAULT NULL, `updated_at` timestamp NULL DEFAULT NULL, `deleted_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+DROP TABLE IF EXISTS `agendas`;
+CREATE TABLE `agendas` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `name` varchar(255) NOT NULL, `date` date NULL, `time` varchar(255) NULL, `location` varchar(255) NULL,
+  `created_at` timestamp NULL DEFAULT NULL, `updated_at` timestamp NULL DEFAULT NULL, `deleted_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+DROP TABLE IF EXISTS `banners`;
+CREATE TABLE `banners` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `title` varchar(255) NULL, `photo` varchar(255) NULL, `url` varchar(255) NULL,
+  `created_at` timestamp NULL DEFAULT NULL, `updated_at` timestamp NULL DEFAULT NULL, `deleted_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+DROP TABLE IF EXISTS `competencies`;
+CREATE TABLE `competencies` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `name` varchar(255) NOT NULL, `description` longtext NULL, `muatan` longtext NULL, `prospek` longtext NULL, `photo` varchar(255) NULL,
+  `created_at` timestamp NULL DEFAULT NULL, `updated_at` timestamp NULL DEFAULT NULL, `deleted_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+DROP TABLE IF EXISTS `competency_galleries`;
+CREATE TABLE `competency_galleries` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `photos` varchar(255) NOT NULL, `competencies_id` bigint unsigned NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL, `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+DROP TABLE IF EXISTS `courses`;
+CREATE TABLE `courses` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `name` varchar(255) NOT NULL, `category` varchar(255) NULL,
+  `created_at` timestamp NULL DEFAULT NULL, `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+DROP TABLE IF EXISTS `downloads`;
+CREATE TABLE `downloads` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `name` varchar(255) NOT NULL, `document` varchar(255) NULL,
+  `created_at` timestamp NULL DEFAULT NULL, `updated_at` timestamp NULL DEFAULT NULL, `deleted_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+DROP TABLE IF EXISTS `elearnings`;
+CREATE TABLE `elearnings` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `judul_materi` varchar(255) NOT NULL, `courses_id` bigint unsigned NULL, `class` varchar(255) NULL,
+  `competencies_id` bigint unsigned NULL, `users_id` bigint unsigned NULL, `document` varchar(255) NULL,
+  `created_at` timestamp NULL DEFAULT NULL, `updated_at` timestamp NULL DEFAULT NULL, `deleted_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+DROP TABLE IF EXISTS `extracurriculars`;
+CREATE TABLE `extracurriculars` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `name` varchar(255) NOT NULL, `mentor` varchar(255) NULL, `photo` varchar(255) NULL, `phone` varchar(255) NULL,
+  `created_at` timestamp NULL DEFAULT NULL, `updated_at` timestamp NULL DEFAULT NULL, `deleted_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+DROP TABLE IF EXISTS `facilities`;
+CREATE TABLE `facilities` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `name` varchar(255) NOT NULL, `description` longtext NULL, `photo` varchar(255) NULL, `slug` varchar(255) NULL,
+  `created_at` timestamp NULL DEFAULT NULL, `updated_at` timestamp NULL DEFAULT NULL, `deleted_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+DROP TABLE IF EXISTS `facility_galleries`;
+CREATE TABLE `facility_galleries` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `photos` varchar(255) NOT NULL, `facilities_id` bigint unsigned NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL, `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+DROP TABLE IF EXISTS `histories`;
+CREATE TABLE `histories` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `year` varchar(255) NULL, `description` longtext NULL,
+  `created_at` timestamp NULL DEFAULT NULL, `updated_at` timestamp NULL DEFAULT NULL, `deleted_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+DROP TABLE IF EXISTS `information`;
+CREATE TABLE `information` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `title` varchar(255) NOT NULL, `slug` varchar(255) NULL, `description` longtext NULL, `document` varchar(255) NULL,
+  `created_at` timestamp NULL DEFAULT NULL, `updated_at` timestamp NULL DEFAULT NULL, `deleted_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+DROP TABLE IF EXISTS `news`;
+CREATE TABLE `news` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `title` varchar(255) NOT NULL, `description` longtext NULL, `photo` varchar(255) NULL, `link_facebook` varchar(255) NULL, `slug` varchar(255) NULL,
+  `created_at` timestamp NULL DEFAULT NULL, `updated_at` timestamp NULL DEFAULT NULL, `deleted_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+DROP TABLE IF EXISTS `organizations`;
+CREATE TABLE `organizations` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `jabatan` varchar(255) NOT NULL, `users_id` bigint unsigned NULL,
+  `created_at` timestamp NULL DEFAULT NULL, `updated_at` timestamp NULL DEFAULT NULL, `deleted_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+DROP TABLE IF EXISTS `rules`;
+CREATE TABLE `rules` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `document` varchar(255) NULL,
+  `created_at` timestamp NULL DEFAULT NULL, `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+DROP TABLE IF EXISTS `speeches`;
+CREATE TABLE `speeches` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `sambutan` longtext NULL, `photo` varchar(255) NULL,
+  `created_at` timestamp NULL DEFAULT NULL, `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+DROP TABLE IF EXISTS `suggestions`;
+CREATE TABLE `suggestions` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `name` varchar(255) NULL, `phone_number` varchar(255) NULL, `saran` longtext NULL,
+  `created_at` timestamp NULL DEFAULT NULL, `updated_at` timestamp NULL DEFAULT NULL, `deleted_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+DROP TABLE IF EXISTS `total_students`;
+CREATE TABLE `total_students` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `x_mm` int NULL, `x_tkj` int NULL, `x_bdp` int NULL, `x_akl` int NULL, `x_otkp` int NULL, `x_fkk` int NULL,
+  `xi_mm` int NULL, `xi_tkj` int NULL, `xi_bdp` int NULL, `xi_akl` int NULL, `xi_otkp` int NULL, `xi_fkk` int NULL,
+  `xii_mm` int NULL, `xii_tkj` int NULL, `xii_bdp` int NULL, `xii_akl` int NULL, `xii_otkp` int NULL, `xii_fkk` int NULL,
+  `created_at` timestamp NULL DEFAULT NULL, `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+DROP TABLE IF EXISTS `video_categories`;
+CREATE TABLE `video_categories` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `name` varchar(255) NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL, `updated_at` timestamp NULL DEFAULT NULL, `deleted_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+DROP TABLE IF EXISTS `video_items`;
+CREATE TABLE `video_items` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `name` varchar(255) NULL, `videos` varchar(255) NULL, `video_categories_id` bigint unsigned NULL,
+  `created_at` timestamp NULL DEFAULT NULL, `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+DROP TABLE IF EXISTS `visions`;
+CREATE TABLE `visions` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `visi` longtext NULL, `misi` longtext NULL, `tujuan` longtext NULL, `sasaran` longtext NULL,
+  `created_at` timestamp NULL DEFAULT NULL, `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

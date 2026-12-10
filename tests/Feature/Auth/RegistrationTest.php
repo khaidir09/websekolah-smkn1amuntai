@@ -22,11 +22,14 @@ class RegistrationTest extends TestCase
         $response = $this->post('/register', [
             'name' => 'Test User',
             'email' => 'test@example.com',
+            'nisn' => '0012345678',
+            'class_rooms_id' => 1,
             'password' => 'password',
             'password_confirmation' => 'password',
         ]);
 
         $this->assertAuthenticated();
-        $response->assertRedirect(RouteServiceProvider::HOME);
+        $response->assertRedirect(RouteServiceProvider::VERIFY);
+        $this->assertSame('Siswa', auth()->user()->fresh()->status);
     }
 }
