@@ -88,9 +88,9 @@ Pengganti paket: `yajra/datatables` → Filament Tables; `azishapidin/indoregion
 - Modify: `tests/TestCase.php` (pakai `RefreshDatabase` di test yang butuh DB)
 
 **Interfaces:**
-- Produces: perintah test `docker compose -f docker-compose.test.yml run --rm app php artisan test`, disebut **`TEST`** di task berikutnya. Juga state factory `User::factory()->admin()|osis()|guru($kelasId)|tas()|siswa($kelasId)`.
+- Produces: perintah test `docker/test.sh php artisan test`, disebut **`TEST`** di task berikutnya. Juga state factory `User::factory()->admin()|osis()|guru($kelasId)|tas()|siswa($kelasId)`.
 
-- [ ] **Step 1:** Jalankan `docker compose -f docker-compose.test.yml run --rm app composer install`. Expected: `vendor/` terpasang tanpa error platform.
+- [ ] **Step 1:** Jalankan `docker compose -f docker-compose.test.yml run --rm app composer install`. Expected: `vendor/` terpasang tanpa error platform. (Diganti: `docker/test.sh composer install`; lihat ruling Task 1 di ledger.)
 - [ ] **Step 2:** Jalankan **`TEST`**. Expected: 5 test Auth bawaan Breeze dan 2 `ExampleTest` jalan. Catat yang gagal sebagai baseline di pesan commit. Jangan diperbaiki di task ini kecuali gagalnya karena skema.
 - [ ] **Step 3:** Tambah `tests/Feature/Security/FactorySmokeTest.php` dengan `test_role_states_persist`: buat satu user per state, lalu assert `status` = `'Guru'`/`'TAS'`/`'OSIS'`/`'Siswa'`, `is_admin` = true hanya untuk `admin()`, dan `guru($k)->class_rooms_id === $k`. Jalankan **`TEST`**, expected PASS.
 - [ ] **Step 4:** Commit: `test: add MySQL test environment, schema baseline, role factory states`
