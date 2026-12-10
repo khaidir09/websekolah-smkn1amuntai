@@ -17,4 +17,14 @@ class UpdateOwnPhotoRequest extends FormRequest
             'photo' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ];
     }
+
+    public function messages()
+    {
+        return [
+            'photo.required' => 'Pilih foto terlebih dahulu.',
+            'photo.image' => 'Foto profil harus berupa gambar JPG, PNG, atau WEBP.',
+            'photo.mimes' => 'Foto profil harus berupa gambar JPG, PNG, atau WEBP.',
+            'photo.max' => 'Foto profil maksimal 2 MB.',
+        ];
+    }
 }
