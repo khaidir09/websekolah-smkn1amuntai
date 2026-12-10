@@ -170,7 +170,7 @@ Route::prefix('admin')->namespace('Admin')->middleware(['auth', 'ensureUserRole:
 
 Route::prefix('guru')->middleware(['auth', 'ensureGuruStatus:Guru'])->group(function () {
     Route::resource('elearning', DashboardElearningController::class);
-    Route::resource('siswa-kelas', DashboardSiswaController::class);
+    Route::resource('siswa-kelas', DashboardSiswaController::class)->only(['index', 'edit']);
 });
 
 Route::prefix('guru')->namespace('Guru')->middleware(['auth', 'ensureGuruStatus:Guru'])->group(function () {

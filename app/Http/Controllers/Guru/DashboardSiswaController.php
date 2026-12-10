@@ -20,7 +20,7 @@ class DashboardSiswaController extends Controller
     public function index()
     {
         if (request()->ajax()) {
-            $query = User::with('classroom')->where('class_rooms_id', Auth::user()->classroom->id)->where('status', 'Siswa')->get();
+            $query = User::with('classroom')->where('class_rooms_id', $this->waliKelasClassId())->where('status', 'Siswa')->get();
 
             return DataTables::of($query)
                 ->addColumn('action', function ($item) {
@@ -75,7 +75,10 @@ class DashboardSiswaController extends Controller
      */
     public function edit($id)
     {
-        $item = User::with('classroom')->findOrFail($id);
+        $item = User::with('classroom')
+            ->where('status', 'Siswa')
+            ->where('class_rooms_id', $this->waliKelasClassId())
+            ->findOrFail($id);
         $classrooms = ClassRoom::all();
 
         return view('pages.guru.siswa.edit', [
@@ -98,4 +101,13 @@ class DashboardSiswaController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
+
+    /** Kelas yang dibina guru login; 403 bila guru bukan wali kelas. */
+    private function waliKelasClassId(): int
+    {
+        $classId = Auth::user()->class_rooms_id;
+        abort_if(! $classId, 403);
+
+        return (int) $classId;
+    }
 }
