@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Siswa;
 
 use App\Models\User;
 use Illuminate\Http\Request;
+use App\Http\Requests\Profile\UpdateStudentPersonalInfoRequest;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 
@@ -18,13 +19,9 @@ class DashboardInformasiPribadiController extends Controller
         ]);
     }
 
-    public function update(Request $request)
+    public function update(UpdateStudentPersonalInfoRequest $request)
     {
-        $data = $request->all();
-
-        $item = Auth::user();
-
-        $item->update($data);
+        Auth::user()->update($request->validated());
 
         return redirect('/siswa/informasi-pribadi');
     }

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Siswa;
 
 use App\Models\User;
 use Illuminate\Http\Request;
+use App\Http\Requests\Profile\UpdateOwnAccountRequest;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 
@@ -18,26 +19,9 @@ class DashboardAkunSayaController extends Controller
         ]);
     }
 
-    public function update(Request $request)
+    public function update(UpdateOwnAccountRequest $request)
     {
-        $data = $request->all();
-
-        $item = Auth::user();
-
-        $request->validate([
-            'nisn' => ['string', 'min:10', 'max:10'],
-        ]);
-        
-        if($request->password)
-        {
-            $data['password'] = bcrypt($request->password);
-        }
-        else
-        {
-            unset($data['password']);
-        }
-
-        $item->update($data);
+        Auth::user()->update($request->profileData());
 
         return redirect('/siswa/akun-saya');
     }

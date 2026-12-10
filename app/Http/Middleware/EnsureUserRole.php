@@ -18,6 +18,9 @@ class EnsureUserRole
     public function handle(Request $request, Closure $next, $role)
     {
         $user = Auth::user();
+        if (! $user) {
+            abort(403);
+        }
         if (($role == 'admin' && !$user->is_admin) || ($role == 'user' && $user->is_admin)) {
             abort(403);
         }

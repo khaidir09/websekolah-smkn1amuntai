@@ -1,0 +1,1267 @@
+-- Skema produksi (dump phpMyAdmin, struktur saja, tanpa data) — 2026-12-10.
+-- Server produksi: MariaDB 12.3. Baris `migrations` di akhir file ditambahkan
+-- manual agar 13 migrasi di database/migrations tidak dijalankan ulang di atas skema ini.
+
+-- phpMyAdmin SQL Dump
+-- version 5.2.2
+-- https://www.phpmyadmin.net/
+--
+-- Host: 127.0.0.1:3306
+-- Generation Time: Dec 10, 2026 at 10:22 PM
+-- Server version: 12.3.4-MariaDB-log
+-- PHP Version: 7.2.34
+
+SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
+START TRANSACTION;
+SET time_zone = "+00:00";
+
+
+/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
+/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
+/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
+/*!40101 SET NAMES utf8mb4 */;
+
+--
+-- Database: `u689383245_main`
+--
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `achievements`
+--
+
+CREATE TABLE `achievements` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `name` varchar(255) NOT NULL,
+  `tingkat` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+  `year` varchar(255) NOT NULL,
+  `photo` varchar(255) NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `agendas`
+--
+
+CREATE TABLE `agendas` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `name` varchar(255) NOT NULL,
+  `date` varchar(255) NOT NULL,
+  `time` varchar(255) NOT NULL,
+  `location` varchar(255) NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `articles`
+--
+
+CREATE TABLE `articles` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `users_id` bigint(20) UNSIGNED NOT NULL,
+  `title` varchar(255) NOT NULL,
+  `slug` varchar(255) NOT NULL,
+  `description` longtext NOT NULL,
+  `document` varchar(255) DEFAULT NULL,
+  `photo` varchar(255) DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `backupusers`
+--
+
+CREATE TABLE `backupusers` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `name` varchar(255) NOT NULL,
+  `email` varchar(255) NOT NULL,
+  `email_verified_at` timestamp NULL DEFAULT NULL,
+  `password` varchar(255) NOT NULL,
+  `avatar` varchar(255) DEFAULT NULL,
+  `nisn` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `status` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT 'Siswa',
+  `is_admin` tinyint(1) NOT NULL DEFAULT 0,
+  `nip` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `phone_number` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `address` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `competencies_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `status_pegawai` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `remember_token` varchar(100) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  `origin_provinces_id` int(11) DEFAULT NULL,
+  `origin_regencies_id` int(11) DEFAULT NULL,
+  `origin_districts_id` int(11) DEFAULT NULL,
+  `original_address` varchar(255) DEFAULT NULL,
+  `postal_code` varchar(255) DEFAULT NULL,
+  `parent_address` varchar(255) DEFAULT NULL,
+  `parent_provinces_id` int(11) DEFAULT NULL,
+  `parent_regencies_id` int(11) DEFAULT NULL,
+  `parent_districts_id` int(11) DEFAULT NULL,
+  `parent_postal_code` varchar(255) DEFAULT NULL,
+  `religion` varchar(255) DEFAULT NULL,
+  `birth_place` varchar(255) DEFAULT NULL,
+  `birth_date` date DEFAULT NULL,
+  `kip_owner` varchar(255) DEFAULT NULL,
+  `father_name` varchar(255) DEFAULT NULL,
+  `father_nik` varchar(255) DEFAULT NULL,
+  `father_birth_date` varchar(255) DEFAULT NULL,
+  `father_education` varchar(255) DEFAULT NULL,
+  `father_job` varchar(255) DEFAULT NULL,
+  `father_income` varchar(255) DEFAULT NULL,
+  `father_phone_number` varchar(255) DEFAULT NULL,
+  `father_email` varchar(255) DEFAULT NULL,
+  `mother_name` varchar(255) DEFAULT NULL,
+  `mother_nik` varchar(255) DEFAULT NULL,
+  `mother_birth_date` varchar(255) DEFAULT NULL,
+  `mother_education` varchar(255) DEFAULT NULL,
+  `mother_job` varchar(255) DEFAULT NULL,
+  `mother_income` varchar(255) DEFAULT NULL,
+  `mother_phone_number` varchar(255) DEFAULT NULL,
+  `mother_email` varchar(255) DEFAULT NULL,
+  `original_postal_code` varchar(255) DEFAULT NULL,
+  `nik` varchar(255) DEFAULT NULL,
+  `now_provinces_id` int(11) DEFAULT NULL,
+  `now_regencies_id` int(11) DEFAULT NULL,
+  `now_districts_id` int(11) DEFAULT NULL,
+  `class_rooms_id` bigint(20) UNSIGNED NOT NULL,
+  `genders` varchar(255) DEFAULT NULL,
+  `ijazah` varchar(255) DEFAULT NULL,
+  `verval_ijazah` varchar(255) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `banners`
+--
+
+CREATE TABLE `banners` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `title` varchar(255) NOT NULL,
+  `photo` varchar(255) NOT NULL,
+  `url` varchar(255) NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `class_rooms`
+--
+
+CREATE TABLE `class_rooms` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `name` varchar(255) NOT NULL,
+  `users_id` bigint(20) UNSIGNED NOT NULL,
+  `competencies_id` bigint(20) UNSIGNED NOT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `competencies`
+--
+
+CREATE TABLE `competencies` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `name` varchar(255) NOT NULL,
+  `description` longtext DEFAULT NULL,
+  `muatan` longtext NOT NULL,
+  `prospek` longtext NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `competency_galleries`
+--
+
+CREATE TABLE `competency_galleries` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `competencies_id` bigint(20) UNSIGNED NOT NULL,
+  `photos` varchar(255) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `courses`
+--
+
+CREATE TABLE `courses` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `name` varchar(255) NOT NULL,
+  `category` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `districts`
+--
+
+CREATE TABLE `districts` (
+  `id` char(7) NOT NULL,
+  `regency_id` char(4) NOT NULL,
+  `name` varchar(50) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `downloads`
+--
+
+CREATE TABLE `downloads` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `name` varchar(255) NOT NULL,
+  `document` varchar(255) NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `elearnings`
+--
+
+CREATE TABLE `elearnings` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `judul_materi` text NOT NULL,
+  `courses_id` bigint(20) UNSIGNED NOT NULL,
+  `class` varchar(50) NOT NULL,
+  `users_id` bigint(20) UNSIGNED NOT NULL,
+  `competencies_id` bigint(20) UNSIGNED NOT NULL,
+  `document` varchar(255) NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `extracurriculars`
+--
+
+CREATE TABLE `extracurriculars` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `name` varchar(255) NOT NULL,
+  `mentor` varchar(255) NOT NULL,
+  `photo` varchar(255) NOT NULL,
+  `phone` varchar(255) NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `facilities`
+--
+
+CREATE TABLE `facilities` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `name` varchar(255) NOT NULL,
+  `description` text NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  `slug` varchar(255) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `facility_galleries`
+--
+
+CREATE TABLE `facility_galleries` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `facilities_id` bigint(20) UNSIGNED NOT NULL,
+  `photos` varchar(255) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `failed_jobs`
+--
+
+CREATE TABLE `failed_jobs` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `uuid` varchar(255) NOT NULL,
+  `connection` text NOT NULL,
+  `queue` text NOT NULL,
+  `payload` longtext NOT NULL,
+  `exception` longtext NOT NULL,
+  `failed_at` timestamp NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `histories`
+--
+
+CREATE TABLE `histories` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `year` varchar(255) NOT NULL,
+  `description` text NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `information`
+--
+
+CREATE TABLE `information` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `title` varchar(255) NOT NULL,
+  `slug` varchar(255) NOT NULL,
+  `description` longtext NOT NULL,
+  `document` varchar(255) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `kaprogli_structures`
+--
+
+CREATE TABLE `kaprogli_structures` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `jabatan` varchar(255) NOT NULL,
+  `user_id` bigint(20) UNSIGNED NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `komite_structures`
+--
+
+CREATE TABLE `komite_structures` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `jabatan` varchar(255) NOT NULL,
+  `user_id` bigint(20) UNSIGNED NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `lsp_structures`
+--
+
+CREATE TABLE `lsp_structures` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `jabatan` varchar(255) NOT NULL,
+  `user_id` bigint(20) UNSIGNED NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `migrations`
+--
+
+CREATE TABLE `migrations` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `migration` varchar(255) NOT NULL,
+  `batch` int(11) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `news`
+--
+
+CREATE TABLE `news` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `title` varchar(255) NOT NULL,
+  `description` longtext NOT NULL,
+  `photo` varchar(255) NOT NULL,
+  `link_facebook` varchar(255) NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  `slug` varchar(255) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `organizations`
+--
+
+CREATE TABLE `organizations` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `jabatan` varchar(255) NOT NULL,
+  `users_id` bigint(20) UNSIGNED NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `osis_structures`
+--
+
+CREATE TABLE `osis_structures` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `jabatan` varchar(255) NOT NULL,
+  `user_id` bigint(20) UNSIGNED NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `password_resets`
+--
+
+CREATE TABLE `password_resets` (
+  `email` varchar(255) NOT NULL,
+  `token` varchar(255) NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `provinces`
+--
+
+CREATE TABLE `provinces` (
+  `id` char(2) NOT NULL,
+  `name` varchar(255) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `regencies`
+--
+
+CREATE TABLE `regencies` (
+  `id` char(4) NOT NULL,
+  `province_id` char(2) NOT NULL,
+  `name` varchar(50) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `rules`
+--
+
+CREATE TABLE `rules` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `document` varchar(255) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `sekolah_structures`
+--
+
+CREATE TABLE `sekolah_structures` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `jabatan` varchar(255) NOT NULL,
+  `user_id` bigint(20) UNSIGNED NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `speeches`
+--
+
+CREATE TABLE `speeches` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `sambutan` longtext DEFAULT NULL,
+  `photo` varchar(255) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `suggestions`
+--
+
+CREATE TABLE `suggestions` (
+  `id` bigint(11) UNSIGNED NOT NULL,
+  `name` varchar(255) NOT NULL,
+  `saran` text NOT NULL,
+  `phone_number` varchar(100) NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `total_students`
+--
+
+CREATE TABLE `total_students` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `x_mm` varchar(255) NOT NULL,
+  `x_tkj` varchar(255) NOT NULL,
+  `x_bdp` varchar(255) NOT NULL,
+  `x_akl` varchar(255) NOT NULL,
+  `x_otkp` varchar(255) NOT NULL,
+  `x_fkk` varchar(255) NOT NULL,
+  `xi_mm` varchar(255) NOT NULL,
+  `xi_tkj` varchar(255) NOT NULL,
+  `xi_bdp` varchar(255) NOT NULL,
+  `xi_akl` varchar(255) NOT NULL,
+  `xi_otkp` varchar(255) NOT NULL,
+  `xi_fkk` varchar(255) NOT NULL,
+  `xii_mm` varchar(255) NOT NULL,
+  `xii_tkj` varchar(255) NOT NULL,
+  `xii_bdp` varchar(255) NOT NULL,
+  `xii_akl` varchar(255) NOT NULL,
+  `xii_otkp` varchar(255) NOT NULL,
+  `xii_fkk` varchar(255) NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `users`
+--
+
+CREATE TABLE `users` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `name` varchar(255) NOT NULL,
+  `email` varchar(255) NOT NULL,
+  `email_verified_at` timestamp NULL DEFAULT NULL,
+  `password` varchar(255) NOT NULL,
+  `avatar` varchar(255) DEFAULT NULL,
+  `status` varchar(20) DEFAULT 'Siswa',
+  `is_admin` tinyint(1) NOT NULL DEFAULT 0,
+  `nip` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `phone_number` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `address` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `competencies_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `status_pegawai` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `remember_token` varchar(100) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  `nisn` varchar(20) DEFAULT NULL,
+  `postal_code` varchar(20) DEFAULT NULL,
+  `parent_address` varchar(255) DEFAULT NULL,
+  `parent_provinces_id` int(11) DEFAULT NULL,
+  `parent_regencies_id` int(11) DEFAULT NULL,
+  `parent_districts_id` int(11) DEFAULT NULL,
+  `parent_postal_code` varchar(255) DEFAULT NULL,
+  `origin_provinces_id` int(11) DEFAULT NULL,
+  `origin_regencies_id` int(11) DEFAULT NULL,
+  `origin_districts_id` int(11) DEFAULT NULL,
+  `original_postal_code` varchar(20) DEFAULT NULL,
+  `original_address` varchar(255) DEFAULT NULL,
+  `religion` varchar(20) DEFAULT NULL,
+  `birth_place` varchar(255) DEFAULT NULL,
+  `birth_date` date DEFAULT NULL,
+  `kip_owner` varchar(20) DEFAULT NULL,
+  `father_name` varchar(255) DEFAULT NULL,
+  `father_nik` varchar(255) DEFAULT NULL,
+  `father_birth_date` date DEFAULT NULL,
+  `father_education` varchar(20) DEFAULT NULL,
+  `father_job` varchar(20) DEFAULT NULL,
+  `father_income` varchar(255) DEFAULT NULL,
+  `father_phone_number` varchar(20) DEFAULT NULL,
+  `father_email` varchar(255) DEFAULT NULL,
+  `nik` varchar(20) DEFAULT NULL,
+  `now_provinces_id` int(11) DEFAULT NULL,
+  `now_regencies_id` int(11) DEFAULT NULL,
+  `now_districts_id` int(11) DEFAULT NULL,
+  `genders` varchar(20) DEFAULT NULL,
+  `class_rooms_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `mother_name` varchar(255) DEFAULT NULL,
+  `mother_nik` varchar(255) DEFAULT NULL,
+  `mother_birth_date` date DEFAULT NULL,
+  `mother_education` varchar(20) DEFAULT NULL,
+  `mother_job` varchar(20) DEFAULT NULL,
+  `mother_income` varchar(255) DEFAULT NULL,
+  `mother_phone_number` varchar(20) DEFAULT NULL,
+  `mother_email` varchar(255) DEFAULT NULL,
+  `ijazah` varchar(256) DEFAULT NULL,
+  `verval_ijazah` varchar(256) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `video_categories`
+--
+
+CREATE TABLE `video_categories` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `name` varchar(255) NOT NULL,
+  `slug` varchar(255) NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `video_items`
+--
+
+CREATE TABLE `video_items` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+  `video_categories_id` bigint(20) UNSIGNED NOT NULL,
+  `videos` varchar(255) NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `villages`
+--
+
+CREATE TABLE `villages` (
+  `id` char(10) NOT NULL,
+  `district_id` char(7) NOT NULL,
+  `name` varchar(50) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `visions`
+--
+
+CREATE TABLE `visions` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `visi` longtext NOT NULL,
+  `misi` longtext NOT NULL,
+  `tujuan` longtext NOT NULL,
+  `sasaran` longtext NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Indexes for dumped tables
+--
+
+--
+-- Indexes for table `achievements`
+--
+ALTER TABLE `achievements`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `agendas`
+--
+ALTER TABLE `agendas`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `articles`
+--
+ALTER TABLE `articles`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `articles_users_id_foreign` (`users_id`);
+
+--
+-- Indexes for table `backupusers`
+--
+ALTER TABLE `backupusers`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `users_email_unique` (`email`);
+
+--
+-- Indexes for table `banners`
+--
+ALTER TABLE `banners`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `class_rooms`
+--
+ALTER TABLE `class_rooms`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `class_rooms_users_id_foreign` (`users_id`),
+  ADD KEY `class_rooms_competencies_id_foreign` (`competencies_id`);
+
+--
+-- Indexes for table `competencies`
+--
+ALTER TABLE `competencies`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `competency_galleries`
+--
+ALTER TABLE `competency_galleries`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `facility_galleries_facilities_id_foreign` (`competencies_id`);
+
+--
+-- Indexes for table `courses`
+--
+ALTER TABLE `courses`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `districts`
+--
+ALTER TABLE `districts`
+  ADD KEY `districts_regency_id_foreign` (`regency_id`),
+  ADD KEY `districts_id_index` (`id`);
+
+--
+-- Indexes for table `downloads`
+--
+ALTER TABLE `downloads`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `elearnings`
+--
+ALTER TABLE `elearnings`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `courses_id` (`courses_id`),
+  ADD KEY `users_id` (`users_id`);
+
+--
+-- Indexes for table `extracurriculars`
+--
+ALTER TABLE `extracurriculars`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `facilities`
+--
+ALTER TABLE `facilities`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `facility_galleries`
+--
+ALTER TABLE `facility_galleries`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `facility_galleries_facilities_id_foreign` (`facilities_id`);
+
+--
+-- Indexes for table `failed_jobs`
+--
+ALTER TABLE `failed_jobs`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `failed_jobs_uuid_unique` (`uuid`);
+
+--
+-- Indexes for table `histories`
+--
+ALTER TABLE `histories`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `information`
+--
+ALTER TABLE `information`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `kaprogli_structures`
+--
+ALTER TABLE `kaprogli_structures`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `kaprogli_structures_user_id_foreign` (`user_id`);
+
+--
+-- Indexes for table `komite_structures`
+--
+ALTER TABLE `komite_structures`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `komite_structures_user_id_foreign` (`user_id`);
+
+--
+-- Indexes for table `lsp_structures`
+--
+ALTER TABLE `lsp_structures`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `lsp_structures_user_id_foreign` (`user_id`);
+
+--
+-- Indexes for table `migrations`
+--
+ALTER TABLE `migrations`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `news`
+--
+ALTER TABLE `news`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `organizations`
+--
+ALTER TABLE `organizations`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `osis_structures`
+--
+ALTER TABLE `osis_structures`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `osis_structures_user_id_foreign` (`user_id`);
+
+--
+-- Indexes for table `password_resets`
+--
+ALTER TABLE `password_resets`
+  ADD KEY `password_resets_email_index` (`email`);
+
+--
+-- Indexes for table `provinces`
+--
+ALTER TABLE `provinces`
+  ADD KEY `provinces_id_index` (`id`);
+
+--
+-- Indexes for table `regencies`
+--
+ALTER TABLE `regencies`
+  ADD KEY `regencies_province_id_foreign` (`province_id`),
+  ADD KEY `regencies_id_index` (`id`);
+
+--
+-- Indexes for table `rules`
+--
+ALTER TABLE `rules`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `sekolah_structures`
+--
+ALTER TABLE `sekolah_structures`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `sekolah_structures_user_id_foreign` (`user_id`);
+
+--
+-- Indexes for table `speeches`
+--
+ALTER TABLE `speeches`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `suggestions`
+--
+ALTER TABLE `suggestions`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `total_students`
+--
+ALTER TABLE `total_students`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `users`
+--
+ALTER TABLE `users`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `users_email_unique` (`email`);
+
+--
+-- Indexes for table `video_categories`
+--
+ALTER TABLE `video_categories`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `video_items`
+--
+ALTER TABLE `video_items`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `facility_galleries_facilities_id_foreign` (`video_categories_id`);
+
+--
+-- Indexes for table `villages`
+--
+ALTER TABLE `villages`
+  ADD KEY `villages_district_id_foreign` (`district_id`),
+  ADD KEY `villages_id_index` (`id`);
+
+--
+-- Indexes for table `visions`
+--
+ALTER TABLE `visions`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- AUTO_INCREMENT for dumped tables
+--
+
+--
+-- AUTO_INCREMENT for table `achievements`
+--
+ALTER TABLE `achievements`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `agendas`
+--
+ALTER TABLE `agendas`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `articles`
+--
+ALTER TABLE `articles`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `backupusers`
+--
+ALTER TABLE `backupusers`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `banners`
+--
+ALTER TABLE `banners`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `class_rooms`
+--
+ALTER TABLE `class_rooms`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `competencies`
+--
+ALTER TABLE `competencies`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `competency_galleries`
+--
+ALTER TABLE `competency_galleries`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `courses`
+--
+ALTER TABLE `courses`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `downloads`
+--
+ALTER TABLE `downloads`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `elearnings`
+--
+ALTER TABLE `elearnings`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `extracurriculars`
+--
+ALTER TABLE `extracurriculars`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `facilities`
+--
+ALTER TABLE `facilities`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `facility_galleries`
+--
+ALTER TABLE `facility_galleries`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `failed_jobs`
+--
+ALTER TABLE `failed_jobs`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `histories`
+--
+ALTER TABLE `histories`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `information`
+--
+ALTER TABLE `information`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `kaprogli_structures`
+--
+ALTER TABLE `kaprogli_structures`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `komite_structures`
+--
+ALTER TABLE `komite_structures`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `lsp_structures`
+--
+ALTER TABLE `lsp_structures`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `migrations`
+--
+ALTER TABLE `migrations`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `news`
+--
+ALTER TABLE `news`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `organizations`
+--
+ALTER TABLE `organizations`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `osis_structures`
+--
+ALTER TABLE `osis_structures`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `rules`
+--
+ALTER TABLE `rules`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `sekolah_structures`
+--
+ALTER TABLE `sekolah_structures`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `speeches`
+--
+ALTER TABLE `speeches`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `suggestions`
+--
+ALTER TABLE `suggestions`
+  MODIFY `id` bigint(11) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `total_students`
+--
+ALTER TABLE `total_students`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `users`
+--
+ALTER TABLE `users`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `video_categories`
+--
+ALTER TABLE `video_categories`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `video_items`
+--
+ALTER TABLE `video_items`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `visions`
+--
+ALTER TABLE `visions`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- Constraints for dumped tables
+--
+
+--
+-- Constraints for table `articles`
+--
+ALTER TABLE `articles`
+  ADD CONSTRAINT `articles_users_id_foreign` FOREIGN KEY (`users_id`) REFERENCES `backupusers` (`id`);
+
+--
+-- Constraints for table `class_rooms`
+--
+ALTER TABLE `class_rooms`
+  ADD CONSTRAINT `class_rooms_competencies_id_foreign` FOREIGN KEY (`competencies_id`) REFERENCES `competencies` (`id`),
+  ADD CONSTRAINT `class_rooms_users_id_foreign` FOREIGN KEY (`users_id`) REFERENCES `backupusers` (`id`);
+
+--
+-- Constraints for table `districts`
+--
+ALTER TABLE `districts`
+  ADD CONSTRAINT `districts_regency_id_foreign` FOREIGN KEY (`regency_id`) REFERENCES `regencies` (`id`) ON UPDATE CASCADE;
+
+--
+-- Constraints for table `elearnings`
+--
+ALTER TABLE `elearnings`
+  ADD CONSTRAINT `elearnings_ibfk_1` FOREIGN KEY (`courses_id`) REFERENCES `courses` (`id`),
+  ADD CONSTRAINT `elearnings_ibfk_2` FOREIGN KEY (`users_id`) REFERENCES `backupusers` (`id`);
+
+--
+-- Constraints for table `facility_galleries`
+--
+ALTER TABLE `facility_galleries`
+  ADD CONSTRAINT `facility_galleries_facilities_id_foreign` FOREIGN KEY (`facilities_id`) REFERENCES `facilities` (`id`);
+
+--
+-- Constraints for table `kaprogli_structures`
+--
+ALTER TABLE `kaprogli_structures`
+  ADD CONSTRAINT `kaprogli_structures_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `backupusers` (`id`);
+
+--
+-- Constraints for table `komite_structures`
+--
+ALTER TABLE `komite_structures`
+  ADD CONSTRAINT `komite_structures_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `backupusers` (`id`);
+
+--
+-- Constraints for table `lsp_structures`
+--
+ALTER TABLE `lsp_structures`
+  ADD CONSTRAINT `lsp_structures_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `backupusers` (`id`);
+
+--
+-- Constraints for table `osis_structures`
+--
+ALTER TABLE `osis_structures`
+  ADD CONSTRAINT `osis_structures_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `backupusers` (`id`);
+
+--
+-- Constraints for table `regencies`
+--
+ALTER TABLE `regencies`
+  ADD CONSTRAINT `regencies_province_id_foreign` FOREIGN KEY (`province_id`) REFERENCES `provinces` (`id`) ON UPDATE CASCADE;
+
+--
+-- Constraints for table `sekolah_structures`
+--
+ALTER TABLE `sekolah_structures`
+  ADD CONSTRAINT `sekolah_structures_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `backupusers` (`id`);
+
+--
+-- Constraints for table `villages`
+--
+ALTER TABLE `villages`
+  ADD CONSTRAINT `villages_district_id_foreign` FOREIGN KEY (`district_id`) REFERENCES `districts` (`id`) ON UPDATE CASCADE;
+
+
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES
+(1, '2017_05_02_140432_create_provinces_tables', 1),
+(2, '2017_05_02_140444_create_regencies_tables', 1),
+(3, '2017_05_02_142019_create_districts_tables', 1),
+(4, '2017_05_02_143454_create_villages_tables', 1),
+(5, '2022_10_06_082816_update_status_field', 1),
+(6, '2022_10_23_065252_add_locations_field_to_users', 1),
+(7, '2022_10_23_125436_add_some_address_to_users', 1),
+(8, '2022_10_23_130632_add_some_students_field_to_users', 1),
+(9, '2022_10_23_131736_add_original_postal_code_field_to_users', 1),
+(10, '2022_10_23_132057_add_nik_field_to_users', 1),
+(11, '2022_10_26_133331_add_now_address_field_to_users_table', 1),
+(12, '2022_10_27_061441_create_class_rooms_table', 1),
+(13, '2022_10_27_150939_add_genders_field_to_users_table', 1);
+COMMIT;

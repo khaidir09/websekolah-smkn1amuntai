@@ -36,8 +36,12 @@
                                                 <input
                                                     type="file"
                                                     name="photo"
-                                                    class="form-control mt-3"
+                                                    accept="image/jpeg,image/png,image/webp"
+                                                    class="form-control mt-3 @error('photo') is-invalid @enderror"
                                                 />
+                                                @error('photo')
+                                                    <div class="invalid-feedback d-block">{{ $message }}</div>
+                                                @enderror
                                             </div>
                                         </div>
                                     </div>

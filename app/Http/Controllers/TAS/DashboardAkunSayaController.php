@@ -4,6 +4,7 @@ namespace App\Http\Controllers\TAS;
 
 use App\Models\User;
 use Illuminate\Http\Request;
+use App\Http\Requests\Profile\UpdateOwnAccountRequest;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 
@@ -18,13 +19,9 @@ class DashboardAkunSayaController extends Controller
         ]);
     }
 
-    public function update(Request $request)
+    public function update(UpdateOwnAccountRequest $request)
     {
-        $data = $request->all();
-
-        $item = Auth::user();
-
-        $item->update($data);
+        Auth::user()->update($request->profileData());
 
         return redirect('/TAS/akun-saya');
     }

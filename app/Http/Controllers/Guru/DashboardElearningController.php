@@ -7,6 +7,7 @@ use App\Models\Elearning;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Yajra\DataTables\Facades\DataTables;
 use App\Http\Requests\Admin\ElearningRequest;
 use App\Models\Competency;
@@ -50,7 +51,7 @@ class DashboardElearningController extends Controller
                 ';
             })
             ->editColumn('created_at', function($item) {
-                return $item->created_at = date('d-m-Y');
+                return optional($item->created_at)->format('d-m-Y');
             })
             ->rawColumns(['action', 'created_at'])
             ->make(true);
@@ -84,6 +85,7 @@ class DashboardElearningController extends Controller
     {
         $data = $request->validated();
 
+        $data['users_id'] = Auth::id();
         $data['document'] = $request->file('document')->store('assets/elearning', 'public');
 
         Elearning::create($data);
@@ -110,7 +112,7 @@ class DashboardElearningController extends Controller
      */
     public function edit($id)
     {
-        $item = Elearning::findOrFail($id);
+        $item = $this->ownedOrFail($id);
         $courses = Course::all();
         $competencies = Competency::all();
         
@@ -130,9 +132,25 @@ class DashboardElearningController extends Controller
      */
     public function update(Request $request, $id)
     {
-        $data = $request->all();
+        $item = $this->ownedOrFail($id);
 
-        $item = Elearning::find($id);
+        $data = $request->validate([
+            'judul_materi' => ['required', 'string', 'max:255'],
+            'courses_id' => ['required', 'exists:courses,id'],
+            'class' => ['required', 'string', 'max:50'],
+            'competencies_id' => ['required', 'exists:competencies,id'],
+            'document' => ['nullable', 'file', 'mimes:pdf,doc,docx,xls,xlsx,ppt,pptx', 'max:10240'],
+        ]);
+
+        if ($request->hasFile('document')) {
+            $old = $item->document;
+            $data['document'] = $request->file('document')->store('assets/elearning', 'public');
+            if ($old) {
+                Storage::disk('public')->delete($old);
+            }
+        } else {
+            unset($data['document']);
+        }
 
         $item->update($data);
 
@@ -147,6 +165,19 @@ class DashboardElearningController extends Controller
      */
     public function destroy($id)
     {
-        //
+        $item = $this->ownedOrFail($id);
+
+        if ($item->document) {
+            Storage::disk('public')->delete($item->document);
+        }
+        $item->forceDelete();
+
+        return redirect()->route('elearning.index');
+    }
+
+    /** Materi milik guru yang sedang login; 404 bila milik orang lain. */
+    private function ownedOrFail($id): Elearning
+    {
+        return Elearning::where('users_id', Auth::id())->findOrFail($id);
     }
 }

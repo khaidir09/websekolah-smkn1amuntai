@@ -6,6 +6,7 @@ use App\Models\Facility;
 use App\Models\FacilityGallery;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\FacilityRequest;
 
@@ -35,19 +36,23 @@ class DashboardSaranaController extends Controller
 
     public function uploadGallery(Request $request)
     {
-        $data = $request->all();
+        $data = $request->validate([
+            'photos' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'facilities_id' => ['required', 'exists:facilities,id'],
+        ]);
 
         $data['photos'] = $request->file('photos')->store('assets/facility', 'public');
 
         FacilityGallery::create($data);
 
-        return redirect()->route('dashboard-sarana-details', $request->facilities_id);
+        return redirect()->route('dashboard-sarana-details', $data['facilities_id']);
     }
 
     public function deleteGallery(Request $request, $id)
     {
         $item = FacilityGallery::findOrFail($id);
 
+        Storage::disk('public')->delete($item->photos);
         $item->delete();
 
         return redirect()->route('dashboard-sarana-details', $item->facilities_id);

@@ -1,6 +1,5 @@
 <?php
 
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\GuruController;
 use App\Http\Controllers\HomeController;
@@ -107,7 +106,7 @@ Route::prefix('admin')->middleware(['auth', 'ensureAdminOrOsis'])->group(functio
     Route::resource('berita', AdminDashboardBeritaController::class);
 });
 
-Route::prefix('admin')->middleware('ensureUserRole:admin')->group(function() {
+Route::prefix('admin')->middleware(['auth', 'ensureUserRole:admin'])->group(function() {
     Route::resource('sejarah', AdminDashboardHistoryController::class);
     Route::resource('prestasi', AdminDashboardPrestasiController::class);
     Route::resource('banner', AdminDashboardBannerController::class);
@@ -116,15 +115,15 @@ Route::prefix('admin')->middleware('ensureUserRole:admin')->group(function() {
     Route::resource('ekstrakurikuler', AdminDashboardEkstrakurikulerController::class);
     Route::resource('download', AdminDashboardDownloadController::class);
     Route::resource('user', AdminDashboardUserController::class);
-    Route::resource('guru', AdminDashboardGuruController::class);
-    Route::resource('siswa', AdminDashboardSiswaController::class);
-    Route::resource('tas', AdminDashboardTasController::class);
+    Route::resource('guru', AdminDashboardGuruController::class)->except(['create', 'store']);
+    Route::resource('siswa', AdminDashboardSiswaController::class)->except(['create', 'store']);
+    Route::resource('tas', AdminDashboardTasController::class)->except(['create', 'store']);
     Route::resource('classroom', AdminDashboardClassRoomController::class);
     Route::resource('organisasi', AdminDashboardOrganizationController::class);
     Route::resource('galeri-video', AdminDashboardVideoController::class);
 });
 
-Route::prefix('admin')->namespace('Admin')->middleware('ensureUserRole:admin')->group(function () {
+Route::prefix('admin')->namespace('Admin')->middleware(['auth', 'ensureUserRole:admin'])->group(function () {
     Route::get('/informasi-umum', [AdminDashboardInformasiUmumController::class, 'index'])->name('dashboard-informasi-umum');
 
     Route::get('/sambutan-kepsek/{id}', [AdminDashboardSambutanController::class, 'detail'])->name('dashboard-sambutan-detail');
@@ -150,7 +149,7 @@ Route::prefix('admin')->namespace('Admin')->middleware('ensureUserRole:admin')->
     Route::post('/sarana/{id}', [AdminDashboardSaranaController::class, 'update'])->name('dashboard-sarana-update');
 
     Route::post('/sarana/gallery/upload', [AdminDashboardSaranaController::class, 'uploadGallery'])->name('dashboard-sarana-gallery-upload');
-    Route::get('/sarana/gallery/delete/{id}', [AdminDashboardSaranaController::class, 'deleteGallery'])->name('dashboard-sarana-gallery-delete');
+    Route::delete('/sarana/gallery/{id}', [AdminDashboardSaranaController::class, 'deleteGallery'])->name('dashboard-sarana-gallery-delete');
     Route::delete('/sarana-delete/{id}', [AdminDashboardSaranaController::class, 'destroy'])->name('dashboard-sarana-delete-all');
 
     Route::get('/kompetensi', [AdminDashboardKompetensiController::class, 'index'])->name('dashboard-kompetensi');
@@ -164,37 +163,37 @@ Route::prefix('admin')->namespace('Admin')->middleware('ensureUserRole:admin')->
     Route::delete('/saran/{id}', [AdminDashboardSaranController::class, 'destroy'])->name('dashboard-saran-destroy');
 
     Route::post('/kompetensi/gallery/upload', [AdminDashboardKompetensiController::class, 'uploadGambar'])->name('dashboard-kompetensi-gallery-upload');
-    Route::get('/kompetensi/gallery/delete/{id}', [AdminDashboardKompetensiController::class, 'deleteGambar'])->name('dashboard-kompetensi-gallery-delete');
+    Route::delete('/kompetensi/gallery/{id}', [AdminDashboardKompetensiController::class, 'deleteGambar'])->name('dashboard-kompetensi-gallery-delete');
     Route::delete('/kompetensi-delete/{id}', [AdminDashboardKompetensiController::class, 'destroy'])->name('dashboard-kompetensi-delete-all');
 });
 
-Route::resource('/guru/elearning', DashboardElearningController::class);
-Route::resource('/guru/siswa-kelas', DashboardSiswaController::class);
+Route::prefix('guru')->middleware(['auth', 'ensureGuruStatus:Guru'])->group(function () {
+    Route::resource('elearning', DashboardElearningController::class);
+    Route::resource('siswa-kelas', DashboardSiswaController::class)->only(['index', 'edit']);
+});
 
-Route::prefix('guru')->namespace('Guru')->middleware('ensureGuruStatus:Guru')->group(function () {
+Route::prefix('guru')->namespace('Guru')->middleware(['auth', 'ensureGuruStatus:Guru'])->group(function () {
     Route::get('/akun-saya', [GuruDashboardAkunSayaController::class, 'akunsaya'])->name('dashboard-akun-saya');
-    Route::post('/akun-saya/{redirect}', [GuruDashboardAkunSayaController::class, 'update'])->name('dashboard-akun-saya-update');
+    Route::post('/akun-saya/{redirect}', [GuruDashboardAkunSayaController::class, 'update'])->where('redirect', '[0-9]+')->name('dashboard-akun-saya-update');
     Route::get('/foto-profil', [GuruDashboardFotoProfilController::class, 'fotoprofil'])->name('dashboard-foto-profil');
-    Route::post('/foto-profil/{redirect}', [GuruDashboardFotoProfilController::class, 'update'])->name('dashboard-foto-profil-update');
+    Route::post('/foto-profil/{redirect}', [GuruDashboardFotoProfilController::class, 'update'])->where('redirect', 'dashboard-foto-profil')->name('dashboard-foto-profil-update');
 });
 
-Route::prefix('TAS')->namespace('TAS')->middleware('ensureStaffStatus:TAS')->group(function () {
+Route::prefix('TAS')->namespace('TAS')->middleware(['auth', 'ensureStaffStatus:TAS'])->group(function () {
     Route::get('/akun-saya', [TASDashboardAkunSayaController::class, 'akunsaya'])->name('tas-akun-saya');
-    Route::post('/akun-saya/{redirect}', [TASDashboardAkunSayaController::class, 'update'])->name('tas-akun-saya-update');
+    Route::post('/akun-saya/{redirect}', [TASDashboardAkunSayaController::class, 'update'])->where('redirect', '[0-9]+')->name('tas-akun-saya-update');
     Route::get('/foto-profil', [TASDashboardFotoProfilController::class, 'fotoprofil'])->name('tas-foto-profil');
-    Route::post('/foto-profil/{redirect}', [TASDashboardFotoProfilController::class, 'update'])->name('tas-foto-profil-update');
+    Route::post('/foto-profil/{redirect}', [TASDashboardFotoProfilController::class, 'update'])->where('redirect', 'tas-foto-profil')->name('tas-foto-profil-update');
 });
 
-Route::prefix('siswa')->namespace('Siswa')->middleware('ensureSiswaStatus:Siswa', 'verified')->group(function () {
+Route::prefix('siswa')->namespace('Siswa')->middleware(['auth', 'ensureSiswaStatus:Siswa', 'verified'])->group(function () {
     Route::get('/dashboard', [SiswaDashboardController::class, 'index'])->name('siswa-dashboard');
     Route::get('/akun-saya', [SiswaDashboardAkunSayaController::class, 'akunsaya'])->name('siswa-akun-saya');
-    Route::post('/akun-saya/{redirect}', [SiswaDashboardAkunSayaController::class, 'update'])->name('siswa-akun-saya-update');
+    Route::post('/akun-saya/{redirect}', [SiswaDashboardAkunSayaController::class, 'update'])->where('redirect', '[0-9]+')->name('siswa-akun-saya-update');
     Route::get('/informasi-pribadi', [SiswaDashboardInformasiPribadiController::class, 'informasipribadi'])->name('siswa-informasi-pribadi');
-    Route::post('/informasi-pribadi/{redirect}', [SiswaDashboardInformasiPribadiController::class, 'update'])->name('siswa-informasi-pribadi-update');
+    Route::post('/informasi-pribadi/{redirect}', [SiswaDashboardInformasiPribadiController::class, 'update'])->where('redirect', '[0-9]+')->name('siswa-informasi-pribadi-update');
     Route::get('/foto-profil', [SiswaDashboardFotoProfilController::class, 'fotoprofil'])->name('siswa-foto-profil');
-    Route::post('/foto-profil/{redirect}', [SiswaDashboardFotoProfilController::class, 'update'])->name('siswa-foto-profil-update');
+    Route::post('/foto-profil/{redirect}', [SiswaDashboardFotoProfilController::class, 'update'])->where('redirect', 'siswa-foto-profil')->name('siswa-foto-profil-update');
 });
-
-Auth::routes(['verify' => true]);
 
 require __DIR__ . '/auth.php';
