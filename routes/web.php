@@ -1,6 +1,5 @@
 <?php
 
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\GuruController;
 use App\Http\Controllers\HomeController;
@@ -116,9 +115,9 @@ Route::prefix('admin')->middleware(['auth', 'ensureUserRole:admin'])->group(func
     Route::resource('ekstrakurikuler', AdminDashboardEkstrakurikulerController::class);
     Route::resource('download', AdminDashboardDownloadController::class);
     Route::resource('user', AdminDashboardUserController::class);
-    Route::resource('guru', AdminDashboardGuruController::class);
-    Route::resource('siswa', AdminDashboardSiswaController::class);
-    Route::resource('tas', AdminDashboardTasController::class);
+    Route::resource('guru', AdminDashboardGuruController::class)->except(['create', 'store']);
+    Route::resource('siswa', AdminDashboardSiswaController::class)->except(['create', 'store']);
+    Route::resource('tas', AdminDashboardTasController::class)->except(['create', 'store']);
     Route::resource('classroom', AdminDashboardClassRoomController::class);
     Route::resource('organisasi', AdminDashboardOrganizationController::class);
     Route::resource('galeri-video', AdminDashboardVideoController::class);
@@ -196,7 +195,5 @@ Route::prefix('siswa')->namespace('Siswa')->middleware(['auth', 'ensureSiswaStat
     Route::get('/foto-profil', [SiswaDashboardFotoProfilController::class, 'fotoprofil'])->name('siswa-foto-profil');
     Route::post('/foto-profil/{redirect}', [SiswaDashboardFotoProfilController::class, 'update'])->where('redirect', 'siswa-foto-profil')->name('siswa-foto-profil-update');
 });
-
-Auth::routes(['verify' => true]);
 
 require __DIR__ . '/auth.php';

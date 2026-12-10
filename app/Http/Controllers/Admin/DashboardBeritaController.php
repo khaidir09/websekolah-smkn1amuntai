@@ -128,7 +128,7 @@ class DashboardBeritaController extends Controller
             $data['photo'] = $request->file('photo')->store('assets/berita', 'public');    
         }
 
-        $data['slug'] = Str::slug($request->name);
+        $data['slug'] = Str::slug($request->title);
 
         $item->update($data);
 
