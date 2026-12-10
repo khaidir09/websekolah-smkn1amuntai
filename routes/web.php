@@ -175,26 +175,26 @@ Route::prefix('guru')->middleware(['auth', 'ensureGuruStatus:Guru'])->group(func
 
 Route::prefix('guru')->namespace('Guru')->middleware(['auth', 'ensureGuruStatus:Guru'])->group(function () {
     Route::get('/akun-saya', [GuruDashboardAkunSayaController::class, 'akunsaya'])->name('dashboard-akun-saya');
-    Route::post('/akun-saya/{redirect}', [GuruDashboardAkunSayaController::class, 'update'])->name('dashboard-akun-saya-update');
+    Route::post('/akun-saya/{redirect}', [GuruDashboardAkunSayaController::class, 'update'])->where('redirect', '[0-9]+')->name('dashboard-akun-saya-update');
     Route::get('/foto-profil', [GuruDashboardFotoProfilController::class, 'fotoprofil'])->name('dashboard-foto-profil');
-    Route::post('/foto-profil/{redirect}', [GuruDashboardFotoProfilController::class, 'update'])->name('dashboard-foto-profil-update');
+    Route::post('/foto-profil/{redirect}', [GuruDashboardFotoProfilController::class, 'update'])->where('redirect', 'dashboard-foto-profil')->name('dashboard-foto-profil-update');
 });
 
 Route::prefix('TAS')->namespace('TAS')->middleware(['auth', 'ensureStaffStatus:TAS'])->group(function () {
     Route::get('/akun-saya', [TASDashboardAkunSayaController::class, 'akunsaya'])->name('tas-akun-saya');
-    Route::post('/akun-saya/{redirect}', [TASDashboardAkunSayaController::class, 'update'])->name('tas-akun-saya-update');
+    Route::post('/akun-saya/{redirect}', [TASDashboardAkunSayaController::class, 'update'])->where('redirect', '[0-9]+')->name('tas-akun-saya-update');
     Route::get('/foto-profil', [TASDashboardFotoProfilController::class, 'fotoprofil'])->name('tas-foto-profil');
-    Route::post('/foto-profil/{redirect}', [TASDashboardFotoProfilController::class, 'update'])->name('tas-foto-profil-update');
+    Route::post('/foto-profil/{redirect}', [TASDashboardFotoProfilController::class, 'update'])->where('redirect', 'tas-foto-profil')->name('tas-foto-profil-update');
 });
 
 Route::prefix('siswa')->namespace('Siswa')->middleware(['auth', 'ensureSiswaStatus:Siswa', 'verified'])->group(function () {
     Route::get('/dashboard', [SiswaDashboardController::class, 'index'])->name('siswa-dashboard');
     Route::get('/akun-saya', [SiswaDashboardAkunSayaController::class, 'akunsaya'])->name('siswa-akun-saya');
-    Route::post('/akun-saya/{redirect}', [SiswaDashboardAkunSayaController::class, 'update'])->name('siswa-akun-saya-update');
+    Route::post('/akun-saya/{redirect}', [SiswaDashboardAkunSayaController::class, 'update'])->where('redirect', '[0-9]+')->name('siswa-akun-saya-update');
     Route::get('/informasi-pribadi', [SiswaDashboardInformasiPribadiController::class, 'informasipribadi'])->name('siswa-informasi-pribadi');
-    Route::post('/informasi-pribadi/{redirect}', [SiswaDashboardInformasiPribadiController::class, 'update'])->name('siswa-informasi-pribadi-update');
+    Route::post('/informasi-pribadi/{redirect}', [SiswaDashboardInformasiPribadiController::class, 'update'])->where('redirect', '[0-9]+')->name('siswa-informasi-pribadi-update');
     Route::get('/foto-profil', [SiswaDashboardFotoProfilController::class, 'fotoprofil'])->name('siswa-foto-profil');
-    Route::post('/foto-profil/{redirect}', [SiswaDashboardFotoProfilController::class, 'update'])->name('siswa-foto-profil-update');
+    Route::post('/foto-profil/{redirect}', [SiswaDashboardFotoProfilController::class, 'update'])->where('redirect', 'siswa-foto-profil')->name('siswa-foto-profil-update');
 });
 
 Auth::routes(['verify' => true]);

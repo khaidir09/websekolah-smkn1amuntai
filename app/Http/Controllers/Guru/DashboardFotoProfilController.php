@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Guru;
 
 use App\Models\User;
 use Illuminate\Http\Request;
+use App\Http\Requests\Profile\UpdateOwnPhotoRequest;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 
@@ -18,17 +19,11 @@ class DashboardFotoProfilController extends Controller
         ]);
     }
 
-    public function update(Request $request, $redirect)
+    public function update(UpdateOwnPhotoRequest $request, $redirect)
     {
-        $data = $request->all();
-
-        $item = Auth::user();
-
-        if($request->hasFile('photo')){
-            $data['avatar'] = $request->file('photo')->store('assets/user', 'public');    
-        }
-
-        $item->update($data);
+        Auth::user()->update([
+            'avatar' => $request->file('photo')->store('assets/user', 'public'),
+        ]);
 
         return redirect()->route($redirect);
     }

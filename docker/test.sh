@@ -3,7 +3,8 @@
 # Contoh: docker/test.sh php artisan test --filter RouteAccessTest
 set -euo pipefail
 cd "$(dirname "$0")/.."
-NET=smkn1-test-net DB=smkn1-test-db IMG=smkn1-test-php:7.4
+NET=smkn1-test-net DB=smkn1-test-db
+IMG="smkn1-test-php:7.4-$(sha1sum docker/test.Dockerfile | cut -c1-8)"
 docker image inspect "$IMG" >/dev/null 2>&1 || docker build -q -t "$IMG" -f docker/test.Dockerfile docker >/dev/null
 docker network inspect "$NET" >/dev/null 2>&1 || docker network create "$NET" >/dev/null
 if ! docker ps --format '{{.Names}}' | grep -qx "$DB"; then
