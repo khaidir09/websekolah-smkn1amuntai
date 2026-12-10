@@ -1,0 +1,16 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class VideoItem extends Model
+{
+    protected $fillable = ['name', 'videos', 'video_categories_id'];
+
+    public function videoCategory(): BelongsTo
+    {
+        return $this->belongsTo(VideoCategory::class, 'video_categories_id');
+    }
+}
