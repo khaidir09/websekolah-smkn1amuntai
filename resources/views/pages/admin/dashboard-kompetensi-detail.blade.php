@@ -80,9 +80,13 @@
                             <div class="col-md-4 mb-3">
                                 <div class="gallery-container">
                                 <img src="{{ asset('storage/' . $gallery->photos ?? '') }}" alt="" class="w-100" style="border-radius: 12px;">
-                                <a href="{{ route('dashboard-kompetensi-gallery-delete', $gallery->id) }}" class="delete-gallery">
-                                    <img src="/images/icon-delete.svg" alt="">
-                                </a>
+                                <form action="{{ route('dashboard-kompetensi-gallery-delete', $gallery->id) }}" method="POST" onsubmit="return confirm('Hapus gambar?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="delete-gallery border-0 bg-transparent p-0">
+                                        <img src="/images/icon-delete.svg" alt="">
+                                    </button>
+                                </form>
                                 </div>
                             </div>
                         @endforeach

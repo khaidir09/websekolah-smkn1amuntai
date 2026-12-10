@@ -150,7 +150,7 @@ Route::prefix('admin')->namespace('Admin')->middleware(['auth', 'ensureUserRole:
     Route::post('/sarana/{id}', [AdminDashboardSaranaController::class, 'update'])->name('dashboard-sarana-update');
 
     Route::post('/sarana/gallery/upload', [AdminDashboardSaranaController::class, 'uploadGallery'])->name('dashboard-sarana-gallery-upload');
-    Route::get('/sarana/gallery/delete/{id}', [AdminDashboardSaranaController::class, 'deleteGallery'])->name('dashboard-sarana-gallery-delete');
+    Route::delete('/sarana/gallery/{id}', [AdminDashboardSaranaController::class, 'deleteGallery'])->name('dashboard-sarana-gallery-delete');
     Route::delete('/sarana-delete/{id}', [AdminDashboardSaranaController::class, 'destroy'])->name('dashboard-sarana-delete-all');
 
     Route::get('/kompetensi', [AdminDashboardKompetensiController::class, 'index'])->name('dashboard-kompetensi');
@@ -164,7 +164,7 @@ Route::prefix('admin')->namespace('Admin')->middleware(['auth', 'ensureUserRole:
     Route::delete('/saran/{id}', [AdminDashboardSaranController::class, 'destroy'])->name('dashboard-saran-destroy');
 
     Route::post('/kompetensi/gallery/upload', [AdminDashboardKompetensiController::class, 'uploadGambar'])->name('dashboard-kompetensi-gallery-upload');
-    Route::get('/kompetensi/gallery/delete/{id}', [AdminDashboardKompetensiController::class, 'deleteGambar'])->name('dashboard-kompetensi-gallery-delete');
+    Route::delete('/kompetensi/gallery/{id}', [AdminDashboardKompetensiController::class, 'deleteGambar'])->name('dashboard-kompetensi-gallery-delete');
     Route::delete('/kompetensi-delete/{id}', [AdminDashboardKompetensiController::class, 'destroy'])->name('dashboard-kompetensi-delete-all');
 });
 

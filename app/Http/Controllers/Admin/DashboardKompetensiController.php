@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Models\Competency;
 use App\Models\CompetencyGallery;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\CompetencyRequest;
 
@@ -35,19 +36,23 @@ class DashboardKompetensiController extends Controller
 
     public function uploadGambar(Request $request)
     {
-        $data = $request->all();
+        $data = $request->validate([
+            'photos' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'competencies_id' => ['required', 'exists:competencies,id'],
+        ]);
 
         $data['photos'] = $request->file('photos')->store('assets/competency', 'public');
 
         CompetencyGallery::create($data);
 
-        return redirect()->route('dashboard-kompetensi-details', $request->competencies_id);
+        return redirect()->route('dashboard-kompetensi-details', $data['competencies_id']);
     }
 
     public function deleteGambar(Request $request, $id)
     {
         $item = CompetencyGallery::findOrFail($id);
 
+        Storage::disk('public')->delete($item->photos);
         $item->delete();
 
         return redirect()->route('dashboard-kompetensi-details', $item->competencies_id);
