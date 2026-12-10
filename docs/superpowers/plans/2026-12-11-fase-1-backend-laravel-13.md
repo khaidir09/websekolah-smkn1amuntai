@@ -24,6 +24,15 @@
 
 **`TEST`** = `docker/test.sh vendor/bin/pest`, dijalankan dari root worktree (`--filter <Nama>` untuk satu test).
 
+## Catatan ke Depan: Sumber Data Siswa & Pegawai
+
+Data user **siswa** dan **pegawai** (guru, TAS) nantinya diambil dari API sistem lain milik pengguna, yang datanya sudah lengkap (dicatat 2026-12-11). Detail API (endpoint, autentikasi, field, dan kunci pencocokan seperti NISN, NIP, atau email) belum ada.
+
+Dampaknya ke fase ini: model `User` dan kolom-kolomnya di-port apa adanya, tanpa form, validasi, atau factory baru untuk data pribadi selain yang dibutuhkan test. Dampaknya ke fase berikutnya, yang harus diputuskan sebelum plannya ditulis:
+- Fase 2: akun dibuat lewat sinkronisasi (misalnya command atau job `users:sync`), bukan registrasi mandiri siswa.
+- Fase 3: Resource siswa/guru di Filament kemungkinan read-only untuk field yang berasal dari sistem lain.
+- Fase 6: halaman informasi pribadi dan dropdown wilayah bisa jadi tampilan saja, tanpa form edit.
+
 ## Review Focus
 
 1. **Hash bcrypt lama (`$2y$10$…`) tetap valid setelah cast `password => 'hashed'`.** Menyimpan ulang user tanpa mengubah password tidak boleh meng-hash ulang hash-nya, dan `Auth::attempt` dengan password lama harus berhasil. Diuji di Task 2.
