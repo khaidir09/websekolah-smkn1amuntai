@@ -17,7 +17,7 @@ class FactorySmokeTest extends TestCase
         $k = ClassRoom::create([
             'name' => 'X TKJ 1',
             'users_id' => User::factory()->create()->id,
-            'competencies_id' => Competency::create(['name' => 'TKJ'])->id,
+            'competencies_id' => Competency::create(['name' => 'TKJ', 'muatan' => '-', 'prospek' => '-'])->id,
         ])->id;
 
         $admin = User::factory()->admin()->create()->fresh();

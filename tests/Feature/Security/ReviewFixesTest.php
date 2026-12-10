@@ -52,7 +52,7 @@ class ReviewFixesTest extends TestCase
             'photo' => $svg,
         ])->assertSessionHasErrors('photo');
 
-        $news = News::create(['title' => 'Lama', 'slug' => 'lama', 'description' => 'isi']);
+        $news = News::create(['title' => 'Lama', 'slug' => 'lama', 'description' => 'isi', 'photo' => 'assets/berita/lama.jpg', 'link_facebook' => '-']);
         $this->actingAs($osis)->put(route('berita.update', $news->id), [
             'title' => 'Lama',
             'description' => 'isi',
@@ -76,5 +76,18 @@ class ReviewFixesTest extends TestCase
         ])->assertRedirect(route('berita.index'));
 
         Storage::disk('public')->assertExists(News::first()->photo);
+    }
+
+    public function test_berita_store_without_photo_is_a_validation_error_not_500()
+    {
+        $osis = User::factory()->osis()->create();
+
+        $this->actingAs($osis)->post(route('berita.store'), [
+            'title' => 'Tanpa Foto',
+            'description' => 'isi',
+            'link_facebook' => '-',
+        ])->assertSessionHasErrors('photo');
+
+        $this->assertSame(0, News::count());
     }
 }

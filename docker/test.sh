@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Menjalankan perintah di container PHP 7.4 dengan MySQL 8 sementara.
+# Menjalankan perintah di container PHP 7.4 dengan MariaDB 12.3 sementara (sama dengan produksi).
 # Contoh: docker/test.sh php artisan test --filter RouteAccessTest
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -10,9 +10,9 @@ docker network inspect "$NET" >/dev/null 2>&1 || docker network create "$NET" >/
 if ! docker ps --format '{{.Names}}' | grep -qx "$DB"; then
   docker rm -f "$DB" >/dev/null 2>&1 || true
   docker run -d --name "$DB" --network "$NET" --tmpfs /var/lib/mysql \
-    -e MYSQL_ROOT_PASSWORD=secret -e MYSQL_DATABASE=smkn1_test mysql:8.0 >/dev/null
+    -e MARIADB_ROOT_PASSWORD=secret -e MARIADB_DATABASE=smkn1_test mariadb:12.3 >/dev/null
 fi
-until docker exec "$DB" mysqladmin ping -psecret --silent >/dev/null 2>&1; do sleep 2; done
+until docker exec "$DB" mariadb-admin ping -uroot -psecret --silent >/dev/null 2>&1; do sleep 2; done
 exec docker run --rm --network "$NET" -v "$PWD":/app -w /app -u "$(id -u):$(id -g)" \
   -e HOME=/tmp -e DB_CONNECTION=mysql -e DB_HOST="$DB" -e DB_DATABASE=smkn1_test \
   -e DB_USERNAME=root -e DB_PASSWORD=secret "$IMG" "$@"

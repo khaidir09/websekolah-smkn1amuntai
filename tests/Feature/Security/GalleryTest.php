@@ -25,8 +25,8 @@ class GalleryTest extends TestCase
         parent::setUp();
         Storage::fake('public');
         $this->admin = User::factory()->admin()->create();
-        $this->facility = Facility::create(['name' => 'Lab Komputer', 'slug' => 'lab-komputer']);
-        $this->competency = Competency::create(['name' => 'TKJ']);
+        $this->facility = Facility::create(['name' => 'Lab Komputer', 'slug' => 'lab-komputer', 'description' => '-']);
+        $this->competency = Competency::create(['name' => 'TKJ', 'muatan' => '-', 'prospek' => '-']);
     }
 
     public function test_gallery_delete_via_get_is_not_allowed()

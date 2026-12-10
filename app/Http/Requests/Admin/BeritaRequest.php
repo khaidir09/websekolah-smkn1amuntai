@@ -33,7 +33,8 @@ class BeritaRequest extends FormRequest
                 'required',
             ],
             'photo' => [
-                'nullable',
+                // kolom news.photo NOT NULL: wajib saat membuat, opsional saat mengubah
+                $this->isMethod('post') ? 'required' : 'nullable',
                 'image',
                 'mimes:jpg,jpeg,png,webp',
                 'max:5120',

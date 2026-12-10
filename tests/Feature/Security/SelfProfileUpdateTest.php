@@ -19,7 +19,7 @@ class SelfProfileUpdateTest extends TestCase
         return ClassRoom::create([
             'name' => 'Kelas ' . uniqid(),
             'users_id' => User::factory()->create()->id,
-            'competencies_id' => Competency::create(['name' => 'TKJ'])->id,
+            'competencies_id' => Competency::create(['name' => 'TKJ', 'muatan' => '-', 'prospek' => '-'])->id,
         ])->id;
     }
 

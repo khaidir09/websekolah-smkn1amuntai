@@ -23,7 +23,7 @@ class GuruScopeTest extends TestCase
     {
         parent::setUp();
         Storage::fake('public');
-        $this->competency = Competency::create(['name' => 'TKJ']);
+        $this->competency = Competency::create(['name' => 'TKJ', 'muatan' => '-', 'prospek' => '-']);
         $this->course = Course::create(['name' => 'Jaringan Dasar']);
     }
 
