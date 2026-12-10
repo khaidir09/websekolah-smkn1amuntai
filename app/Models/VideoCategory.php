@@ -2,13 +2,16 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasSlug;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class VideoCategory extends Model
 {
-    use SoftDeletes;
+    use HasSlug, SoftDeletes;
+
+    protected string $slugFrom = 'name';
 
     protected $fillable = ['name'];
 
