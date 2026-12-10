@@ -107,7 +107,7 @@ Route::prefix('admin')->middleware(['auth', 'ensureAdminOrOsis'])->group(functio
     Route::resource('berita', AdminDashboardBeritaController::class);
 });
 
-Route::prefix('admin')->middleware('ensureUserRole:admin')->group(function() {
+Route::prefix('admin')->middleware(['auth', 'ensureUserRole:admin'])->group(function() {
     Route::resource('sejarah', AdminDashboardHistoryController::class);
     Route::resource('prestasi', AdminDashboardPrestasiController::class);
     Route::resource('banner', AdminDashboardBannerController::class);
@@ -124,7 +124,7 @@ Route::prefix('admin')->middleware('ensureUserRole:admin')->group(function() {
     Route::resource('galeri-video', AdminDashboardVideoController::class);
 });
 
-Route::prefix('admin')->namespace('Admin')->middleware('ensureUserRole:admin')->group(function () {
+Route::prefix('admin')->namespace('Admin')->middleware(['auth', 'ensureUserRole:admin'])->group(function () {
     Route::get('/informasi-umum', [AdminDashboardInformasiUmumController::class, 'index'])->name('dashboard-informasi-umum');
 
     Route::get('/sambutan-kepsek/{id}', [AdminDashboardSambutanController::class, 'detail'])->name('dashboard-sambutan-detail');
@@ -168,24 +168,26 @@ Route::prefix('admin')->namespace('Admin')->middleware('ensureUserRole:admin')->
     Route::delete('/kompetensi-delete/{id}', [AdminDashboardKompetensiController::class, 'destroy'])->name('dashboard-kompetensi-delete-all');
 });
 
-Route::resource('/guru/elearning', DashboardElearningController::class);
-Route::resource('/guru/siswa-kelas', DashboardSiswaController::class);
+Route::prefix('guru')->middleware(['auth', 'ensureGuruStatus:Guru'])->group(function () {
+    Route::resource('elearning', DashboardElearningController::class);
+    Route::resource('siswa-kelas', DashboardSiswaController::class);
+});
 
-Route::prefix('guru')->namespace('Guru')->middleware('ensureGuruStatus:Guru')->group(function () {
+Route::prefix('guru')->namespace('Guru')->middleware(['auth', 'ensureGuruStatus:Guru'])->group(function () {
     Route::get('/akun-saya', [GuruDashboardAkunSayaController::class, 'akunsaya'])->name('dashboard-akun-saya');
     Route::post('/akun-saya/{redirect}', [GuruDashboardAkunSayaController::class, 'update'])->name('dashboard-akun-saya-update');
     Route::get('/foto-profil', [GuruDashboardFotoProfilController::class, 'fotoprofil'])->name('dashboard-foto-profil');
     Route::post('/foto-profil/{redirect}', [GuruDashboardFotoProfilController::class, 'update'])->name('dashboard-foto-profil-update');
 });
 
-Route::prefix('TAS')->namespace('TAS')->middleware('ensureStaffStatus:TAS')->group(function () {
+Route::prefix('TAS')->namespace('TAS')->middleware(['auth', 'ensureStaffStatus:TAS'])->group(function () {
     Route::get('/akun-saya', [TASDashboardAkunSayaController::class, 'akunsaya'])->name('tas-akun-saya');
     Route::post('/akun-saya/{redirect}', [TASDashboardAkunSayaController::class, 'update'])->name('tas-akun-saya-update');
     Route::get('/foto-profil', [TASDashboardFotoProfilController::class, 'fotoprofil'])->name('tas-foto-profil');
     Route::post('/foto-profil/{redirect}', [TASDashboardFotoProfilController::class, 'update'])->name('tas-foto-profil-update');
 });
 
-Route::prefix('siswa')->namespace('Siswa')->middleware('ensureSiswaStatus:Siswa', 'verified')->group(function () {
+Route::prefix('siswa')->namespace('Siswa')->middleware(['auth', 'ensureSiswaStatus:Siswa', 'verified'])->group(function () {
     Route::get('/dashboard', [SiswaDashboardController::class, 'index'])->name('siswa-dashboard');
     Route::get('/akun-saya', [SiswaDashboardAkunSayaController::class, 'akunsaya'])->name('siswa-akun-saya');
     Route::post('/akun-saya/{redirect}', [SiswaDashboardAkunSayaController::class, 'update'])->name('siswa-akun-saya-update');
