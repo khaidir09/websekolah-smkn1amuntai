@@ -2,32 +2,69 @@
 
 namespace App\Providers;
 
-use Carbon\Carbon;
-
-use Illuminate\Pagination\Paginator;
+use App\Enums\Role;
+use App\Models\Achievement;
+use App\Models\Agenda;
+use App\Models\Banner;
+use App\Models\ClassRoom;
+use App\Models\Competency;
+use App\Models\CompetencyGallery;
+use App\Models\Course;
+use App\Models\Download;
+use App\Models\Extracurricular;
+use App\Models\Facility;
+use App\Models\FacilityGallery;
+use App\Models\History;
+use App\Models\Information;
+use App\Models\News;
+use App\Models\Organization;
+use App\Models\Rule;
+use App\Models\Speech;
+use App\Models\Suggestion;
+use App\Models\TotalStudent;
+use App\Models\User;
+use App\Models\VideoCategory;
+use App\Models\VideoItem;
+use App\Models\Vision;
+use App\Policies\AdminOnlyPolicy;
+use App\Policies\DownloadPolicy;
+use App\Policies\EditorialPolicy;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Sanctum\Sanctum;
 
 class AppServiceProvider extends ServiceProvider
 {
     /**
      * Register any application services.
-     *
-     * @return void
      */
-    public function register()
+    public function register(): void
     {
         //
     }
 
     /**
      * Bootstrap any application services.
-     *
-     * @return void
      */
-    public function boot()
+    public function boot(): void
     {
-        Paginator::useBootstrap();
-        Carbon::setLocale('id');
-        error_reporting(E_ALL & ~E_NOTICE & ~E_STRICT & ~E_DEPRECATED & ~E_USER_DEPRECATED);
+        // Model tanpa policy khusus: hanya admin. (Elearning dan User ditemukan otomatis lewat App\Policies.)
+        foreach ([
+            Achievement::class, Agenda::class, Banner::class, ClassRoom::class, Competency::class,
+            CompetencyGallery::class, Course::class, Extracurricular::class, Facility::class,
+            FacilityGallery::class, History::class, Organization::class, Rule::class, Speech::class,
+            Suggestion::class, TotalStudent::class, VideoCategory::class, VideoItem::class, Vision::class,
+        ] as $model) {
+            Gate::policy($model, AdminOnlyPolicy::class);
+        }
+        Gate::policy(News::class, EditorialPolicy::class);
+        Gate::policy(Information::class, EditorialPolicy::class);
+        Gate::policy(Download::class, DownloadPolicy::class);
+
+        // Tanpa personal access token: header Bearer tidak pernah dipakai untuk autentikasi.
+        Sanctum::getAccessTokenFromRequestUsing(fn () => null);
+
+        // Dokumentasi API (Scramble) terbuka di luar produksi; di produksi hanya untuk admin.
+        Gate::define('viewApiDocs', fn (?User $user = null) => ! app()->isProduction() || (bool) $user?->hasRole(Role::Admin));
     }
 }

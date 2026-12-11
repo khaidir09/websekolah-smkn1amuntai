@@ -2,105 +2,102 @@
 
 namespace App\Models;
 
-use App\Models\Regency;
-use App\Models\District;
-use App\Models\Province;
-use Illuminate\Notifications\Notifiable;
+use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+use Spatie\Permission\Traits\HasRoles;
 
+/**
+ * Pengguna. Peran memakai spatie; `is_admin` dan `status` hanyalah data lama (lihat LegacyRoleMapper).
+ * `status` dan `class_rooms_id` tidak mass-assignable.
+ * Kolom wilayah (`*_provinces_id` dkk.) bertipe int, sedangkan kode wilayah bertipe char.
+ */
 class User extends Authenticatable implements MustVerifyEmail
 {
-    use HasFactory, Notifiable, SoftDeletes;
+    /** @use HasFactory<UserFactory> */
+    use HasFactory, HasRoles, Notifiable, SoftDeletes;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var array
-     */
     protected $fillable = [
-        'name', 'email', 'password', 'status', 'avatar', 'nip', 'phone_number', 'address', 'competencies_id',
+        'name', 'email', 'password', 'avatar', 'nip', 'phone_number', 'address', 'competencies_id',
         'status_pegawai', 'nisn', 'origin_provinces_id', 'origin_regencies_id', 'origin_districts_id',
         'original_address', 'original_postal_code', 'parent_address', 'parent_provinces_id', 'parent_regencies_id',
         'parent_districts_id', 'parent_postal_code', 'nik', 'religion', 'birth_place', 'birth_date', 'kip_owner',
         'father_name', 'father_nik', 'father_birth_date', 'father_education', 'father_job', 'father_income',
         'father_phone_number', 'father_email', 'mother_name', 'mother_nik', 'mother_birth_date', 'postal_code',
-        'mother_education', 'mother_job', 'mother_income', 'mother_phone_number', 'mother_email', 'original_postal_code',
-        'now_provinces_id', 'now_regencies_id', 'now_districts_id', 'class_rooms_id', 'genders'
+        'mother_education', 'mother_job', 'mother_income', 'mother_phone_number', 'mother_email',
+        'now_provinces_id', 'now_regencies_id', 'now_districts_id', 'genders',
     ];
 
-    /**
-     * The attributes that should be hidden for arrays.
-     *
-     * @var array
-     */
-    protected $hidden = [
-        'password', 'remember_token',
-    ];
+    protected $hidden = ['password', 'remember_token'];
 
-    /**
-     * The attributes that should be cast to native types.
-     *
-     * @var array
-     */
-    protected $casts = [
-        'email_verified_at' => 'datetime',
-    ];
-
-    public function competency()
+    protected function casts(): array
     {
-        return $this->belongsTo(Competency::class, 'competencies_id', 'id');
+        return [
+            'email_verified_at' => 'datetime',
+            'password' => 'hashed',
+            'is_admin' => 'boolean',
+            'birth_date' => 'date',
+            'father_birth_date' => 'date',
+            'mother_birth_date' => 'date',
+        ];
     }
 
-    public function classroom()
+    public function competency(): BelongsTo
     {
-        return $this->belongsTo(ClassRoom::class, 'class_rooms_id', 'id');
+        return $this->belongsTo(Competency::class, 'competencies_id');
     }
 
-    public function province()
+    public function classroom(): BelongsTo
     {
-        return $this->belongsTo(Province::class, 'provinces_id', 'id');
+        return $this->belongsTo(ClassRoom::class, 'class_rooms_id');
     }
 
-    public function regency()
+    public function originProvince(): BelongsTo
     {
-        return $this->belongsTo(Regency::class, 'regencies_id', 'id');
+        return $this->belongsTo(Province::class, 'origin_provinces_id');
     }
 
-    public function district()
+    public function originRegency(): BelongsTo
     {
-        return $this->belongsTo(District::class, 'districts_id', 'id');
+        return $this->belongsTo(Regency::class, 'origin_regencies_id');
     }
 
-    public function parentprovince()
+    public function originDistrict(): BelongsTo
     {
-        return $this->belongsTo(Province::class, 'parent_provinces_id', 'id');
+        return $this->belongsTo(District::class, 'origin_districts_id');
     }
 
-    public function parentregency()
+    public function parentProvince(): BelongsTo
     {
-        return $this->belongsTo(Regency::class, 'parent_regencies_id', 'id');
+        return $this->belongsTo(Province::class, 'parent_provinces_id');
     }
 
-    public function parentdistrict()
+    public function parentRegency(): BelongsTo
     {
-        return $this->belongsTo(District::class, 'parent_districts_id', 'id');
+        return $this->belongsTo(Regency::class, 'parent_regencies_id');
     }
 
-    public function nowprovince()
+    public function parentDistrict(): BelongsTo
     {
-        return $this->belongsTo(Province::class, 'now_provinces_id', 'id');
+        return $this->belongsTo(District::class, 'parent_districts_id');
     }
 
-    public function nowregency()
+    public function nowProvince(): BelongsTo
     {
-        return $this->belongsTo(Regency::class, 'now_regencies_id', 'id');
+        return $this->belongsTo(Province::class, 'now_provinces_id');
     }
 
-    public function nowdistrict()
+    public function nowRegency(): BelongsTo
     {
-        return $this->belongsTo(District::class, 'now_districts_id', 'id');
+        return $this->belongsTo(Regency::class, 'now_regencies_id');
+    }
+
+    public function nowDistrict(): BelongsTo
+    {
+        return $this->belongsTo(District::class, 'now_districts_id');
     }
 }

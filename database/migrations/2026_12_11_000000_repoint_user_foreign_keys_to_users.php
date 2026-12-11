@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -10,12 +11,15 @@ use Illuminate\Support\Facades\Schema;
  * gagal (500) saat menyimpan e-learning atau ditetapkan sebagai wali kelas.
  * Migrasi ini memindahkan semua FK tersebut ke `users`.
  *
- * Prasyarat (dicek 2026-12-11, semua 0): tidak ada baris yang users_id/user_id-nya
- * tidak ada di tabel users.
+ * Aman dijalankan ulang: DDL MariaDB tidak transaksional, jadi
+ * - semua baris dicek lebih dulu; kalau ada user_id yang tidak ada di tabel tujuan,
+ *   migrasi berhenti sebelum mengubah skema apa pun;
+ * - tabel yang FK-nya sudah menunjuk ke tujuan dilewati, dan constraint lama dihapus
+ *   berdasarkan nama yang benar-benar ada (bisa juga sudah tidak ada).
  */
-class RepointUserForeignKeysToUsers extends Migration
+return new class extends Migration
 {
-    /** tabel => [kolom, nama constraint lama, nama constraint baru] */
+    /** tabel => [kolom, nama constraint untuk backupusers, nama constraint untuk users] */
     private const KEYS = [
         'articles' => ['users_id', 'articles_users_id_foreign', 'articles_users_id_foreign'],
         'class_rooms' => ['users_id', 'class_rooms_users_id_foreign', 'class_rooms_users_id_foreign'],
@@ -27,23 +31,65 @@ class RepointUserForeignKeysToUsers extends Migration
         'sekolah_structures' => ['user_id', 'sekolah_structures_user_id_foreign', 'sekolah_structures_user_id_foreign'],
     ];
 
-    public function up()
+    public function up(): void
     {
-        foreach (self::KEYS as $table => [$column, $old, $new]) {
-            Schema::table($table, function (Blueprint $t) use ($column, $old, $new) {
-                $t->dropForeign($old);
-                $t->foreign($column, $new)->references('id')->on('users');
+        $this->repoint('users', 2);
+    }
+
+    public function down(): void
+    {
+        $this->repoint('backupusers', 1);
+    }
+
+    /** @param  int  $nameIndex  indeks nama constraint di KEYS untuk tabel tujuan */
+    private function repoint(string $target, int $nameIndex): void
+    {
+        $this->assertNoOrphans($target);
+
+        foreach (self::KEYS as $table => $key) {
+            $column = $key[0];
+            $current = $this->foreignKeysOn($table, $column);
+
+            if (array_values($current) === [$target]) {
+                continue;
+            }
+
+            Schema::table($table, function (Blueprint $t) use ($current, $column, $target, $key, $nameIndex) {
+                foreach (array_keys($current) as $name) {
+                    $t->dropForeign($name);
+                }
+                $t->foreign($column, $key[$nameIndex])->references('id')->on($target);
             });
         }
     }
 
-    public function down()
+    private function assertNoOrphans(string $target): void
     {
-        foreach (self::KEYS as $table => [$column, $old, $new]) {
-            Schema::table($table, function (Blueprint $t) use ($column, $old, $new) {
-                $t->dropForeign($new);
-                $t->foreign($column, $old)->references('id')->on('backupusers');
-            });
+        $orphans = [];
+
+        foreach (self::KEYS as $table => [$column]) {
+            $count = DB::table($table)
+                ->whereNotNull($column)
+                ->whereNotIn($column, DB::table($target)->select('id'))
+                ->count();
+
+            if ($count > 0) {
+                $orphans[] = "{$table}.{$column} ({$count} baris)";
+            }
+        }
+
+        if ($orphans !== []) {
+            throw new RuntimeException("Skema tidak diubah: id pengguna tidak ditemukan di {$target} untuk ".implode(', ', $orphans));
         }
     }
-}
+
+    /** @return array<string, string> nama constraint => tabel rujukan */
+    private function foreignKeysOn(string $table, string $column): array
+    {
+        return collect(DB::select(
+            'SELECT CONSTRAINT_NAME AS n, REFERENCED_TABLE_NAME AS r FROM information_schema.KEY_COLUMN_USAGE
+             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ? AND REFERENCED_TABLE_NAME IS NOT NULL',
+            [$table, $column]
+        ))->pluck('r', 'n')->all();
+    }
+};

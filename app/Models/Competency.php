@@ -2,11 +2,10 @@
 
 namespace App\Models;
 
-use App\Models\User;
-use App\Models\CompetencyGallery;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Competency extends Model
 {
@@ -14,17 +13,13 @@ class Competency extends Model
 
     protected $fillable = ['name', 'description', 'muatan', 'prospek', 'photo'];
 
-    protected $hidden = [
-
-    ];
-
-    public function galleries()
+    public function galleries(): HasMany
     {
-        return $this->hasMany(CompetencyGallery::class, 'competencies_id', 'id');
+        return $this->hasMany(CompetencyGallery::class, 'competencies_id');
     }
 
-    public function teachers()
+    public function teachers(): HasMany
     {
-        return $this->hasMany(User::class, 'competencies_id', 'id');
+        return $this->hasMany(User::class, 'competencies_id');
     }
 }

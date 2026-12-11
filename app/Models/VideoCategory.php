@@ -2,23 +2,21 @@
 
 namespace App\Models;
 
-use App\Models\VideoItem;
+use App\Models\Concerns\HasSlug;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class VideoCategory extends Model
 {
-    use HasFactory, SoftDeletes;
+    use HasSlug, SoftDeletes;
+
+    protected string $slugFrom = 'name';
 
     protected $fillable = ['name'];
 
-    protected $hidden = [
-
-    ];
-
-    public function videos()
+    public function videos(): HasMany
     {
-        return $this->hasMany(VideoItem::class, 'video_categories_id', 'id');
+        return $this->hasMany(VideoItem::class, 'video_categories_id');
     }
 }

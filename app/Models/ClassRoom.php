@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class ClassRoom extends Model
@@ -12,13 +13,13 @@ class ClassRoom extends Model
 
     protected $fillable = ['name', 'users_id', 'competencies_id'];
 
-    public function competency()
+    public function competency(): BelongsTo
     {
-        return $this->belongsTo(Competency::class, 'competencies_id', 'id');
+        return $this->belongsTo(Competency::class, 'competencies_id');
     }
 
-    public function user()
+    public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'users_id', 'id');
+        return $this->belongsTo(User::class, 'users_id');
     }
 }

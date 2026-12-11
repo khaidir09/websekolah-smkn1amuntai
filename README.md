@@ -1,61 +1,61 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400"></a></p>
+# SMKN 1 Amuntai — Backend
 
-<p align="center">
-<a href="https://travis-ci.org/laravel/framework"><img src="https://travis-ci.org/laravel/framework.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://poser.pugx.org/laravel/framework/d/total.svg" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://poser.pugx.org/laravel/framework/v/stable.svg" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://poser.pugx.org/laravel/framework/license.svg" alt="License"></a>
-</p>
+Backend Laravel 13 untuk situs SMKN 1 Amuntai: API JSON `/api/v1` (cookie SPA Sanctum) dan, mulai Fase 3, panel Filament. Portal publik dan akun siswa/TAS akan dibuat dengan Nuxt di `frontend/` (Fase 5–6).
 
-## About Laravel
+> **Produksi masih memakai aplikasi Laravel 8 di branch `master`.** Branch ini baru menggantikannya saat peralihan di Fase 7. Rencana: `docs/superpowers/plans/2026-12-10-modernisasi-stack.md`.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Prasyarat
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Cukup Docker. Test dijalankan di container PHP 8.4 dengan MariaDB 12.3 sementara, versi yang sama dengan produksi.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Menjalankan test
 
-## Learning Laravel
+```bash
+docker/test.sh composer install
+docker/test.sh vendor/bin/pest                      # semua test
+docker/test.sh vendor/bin/pest --filter SlugTest    # satu test
+```
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Skema database
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains over 1500 video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Skema berasal dari dump produksi di `database/schema/mariadb-schema.dump`, bukan dari migrasi. `php artisan migrate` di DB kosong memuat dump itu, lalu menjalankan migrasi baru:
 
-## Laravel Sponsors
+- `2026_12_11_000000_repoint_user_foreign_keys_to_users` mengalihkan FK dari `backupusers` ke `users`.
+- `2026_12_12_000000_create_framework_tables` membuat `sessions`, `cache`, `cache_locks`, `jobs`, dan `job_batches` jika belum ada.
+- `2026_12_12_100000_create_permission_tables` membuat tabel peran spatie jika belum ada.
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the Laravel [Patreon page](https://patreon.com/taylorotwell).
+Di produksi, jalankan ketiga migrasi itu dengan `--path`, karena isi tabel `migrations` di produksi belum diperiksa.
 
-### Premium Partners
+## Auth dan peran
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Cubet Techno Labs](https://cubettech.com)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[Many](https://www.many.co.uk)**
-- **[Webdock, Fast VPS Hosting](https://www.webdock.io/en)**
-- **[DevSquad](https://devsquad.com)**
-- **[OP.GG](https://op.gg)**
+Login memakai cookie SPA Sanctum (bukan token). Ambil `GET /sanctum/csrf-cookie` dulu, lalu kirim header `X-XSRF-TOKEN`. Tidak ada registrasi mandiri; siswa mengaktifkan akun lewat lupa password.
 
-## Contributing
+| Endpoint | Fungsi |
+|---|---|
+| `POST /api/v1/auth/login`, `POST /api/v1/auth/logout` | masuk dan keluar |
+| `POST /api/v1/auth/forgot-password`, `POST /api/v1/auth/reset-password` | lupa password, sekaligus aktivasi akun |
+| `POST /api/v1/auth/email/verification-notification`, `GET /api/v1/auth/email/verify/{id}/{hash}` | verifikasi email |
+| `PUT /api/v1/auth/user/password` | ganti password |
+| `GET /api/v1/me` | profil dan peran pengguna yang sedang login |
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Peran: `admin`, `osis`, `guru`, `wali_kelas`, `tas`, `siswa` (spatie/laravel-permission). Kolom lama `is_admin`/`status` hanya dibaca `App\Auth\LegacyRoleMapper`. Untuk menurunkan peran dari kolom itu (aditif dan idempoten):
 
-## Code of Conduct
+```bash
+php artisan roles:migrate-legacy --dry-run   # lihat hasil tanpa menyimpan
+php artisan roles:migrate-legacy
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Env `FRONTEND_URL` (default `https://www.smkn1amuntai.sch.id`) menentukan tujuan tautan reset password dan verifikasi email di frontend.
 
-## Security Vulnerabilities
+## Setup dev lokal
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+cp .env.example .env          # isi DB_*; untuk lokal, kosongkan SESSION_DOMAIN
+php artisan key:generate
+php artisan migrate           # memuat dump produksi + migrasi baru
+php artisan db:seed           # wilayah, dan akun demo per peran jika APP_ENV=local
+```
 
-## License
+Akun demo (password `password`): `admin@`, `guru@`, `siswa@`, `tas@`, `osis@smkn1amuntai.test`.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Dokumentasi API ada di `/docs/api`. Di produksi, halaman ini hanya terbuka untuk admin.

@@ -2,21 +2,15 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Course extends Model
 {
-    use HasFactory;
-
     protected $fillable = ['name', 'category'];
 
-    protected $hidden = [
-
-    ];
-
-    public function elearnings()
+    public function elearnings(): HasMany
     {
-        return $this->hasMany(Elearning::class, 'elearnings_id', 'id');
+        return $this->hasMany(Elearning::class, 'courses_id');
     }
 }

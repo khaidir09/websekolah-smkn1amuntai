@@ -2,22 +2,21 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Models\Concerns\HasSlug;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Facility extends Model
 {
-    use HasFactory, SoftDeletes;
+    use HasSlug, SoftDeletes;
 
-    protected $fillable = ['name', 'description', 'photo', 'slug'];
+    protected string $slugFrom = 'name';
 
-    protected $hidden = [
+    protected $fillable = ['name', 'description', 'slug'];
 
-    ];
-
-    public function galleries()
+    public function galleries(): HasMany
     {
-        return $this->hasMany(FacilityGallery::class, 'facilities_id', 'id');
+        return $this->hasMany(FacilityGallery::class, 'facilities_id');
     }
 }

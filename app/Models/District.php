@@ -1,59 +1,21 @@
 <?php
 
-/*
- * This file is part of the IndoRegion package.
- *
- * (c) Azis Hapidin <azishapidin.com | azishapidin@gmail.com>
- *
- */
-
 namespace App\Models;
 
-use AzisHapidin\IndoRegion\Traits\DistrictTrait;
 use Illuminate\Database\Eloquent\Model;
-use App\Models\Regency;
-use App\Models\Village;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/**
- * District Model.
- */
+/** Wilayah dengan kode BPS (char) — data dari IndoRegion 3.0. */
 class District extends Model
 {
-    use DistrictTrait;
+    public $incrementing = false;
 
-    /**
-     * Table name.
-     *
-     * @var string
-     */
-    protected $table = 'districts';
+    public $timestamps = false;
 
-    /**
-     * The attributes that should be hidden for arrays.
-     *
-     * @var array
-     */
-    protected $hidden = [
-        'regency_id'
-    ];
+    protected $keyType = 'string';
 
-    /**
-     * District belongs to Regency.
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
-     */
-    public function regency()
+    public function regency(): BelongsTo
     {
-        return $this->belongsTo(Regency::class);
-    }
-
-    /**
-     * District has many villages.
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
-     */
-    public function villages()
-    {
-        return $this->hasMany(Village::class);
+        return $this->belongsTo(Regency::class, 'regency_id');
     }
 }

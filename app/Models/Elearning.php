@@ -2,34 +2,28 @@
 
 namespace App\Models;
 
-use App\Models\Course;
-use App\Models\Competency;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Elearning extends Model
 {
-    use HasFactory, SoftDeletes;
+    use SoftDeletes;
 
     protected $fillable = ['judul_materi', 'courses_id', 'class', 'competencies_id', 'users_id', 'document'];
 
-    protected $hidden = [
-
-    ];
-
-    public function course()
+    public function course(): BelongsTo
     {
-        return $this->belongsTo(Course::class, 'courses_id', 'id');
+        return $this->belongsTo(Course::class, 'courses_id');
     }
 
-    public function user()
+    public function user(): BelongsTo
     {
-        return $this->hasOne(User::class, 'id', 'users_id');
+        return $this->belongsTo(User::class, 'users_id');
     }
 
-    public function competency()
+    public function competency(): BelongsTo
     {
-        return $this->belongsTo(Competency::class, 'competencies_id', 'id');
+        return $this->belongsTo(Competency::class, 'competencies_id');
     }
 }

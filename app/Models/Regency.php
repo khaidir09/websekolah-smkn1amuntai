@@ -1,57 +1,27 @@
 <?php
 
-/*
- * This file is part of the IndoRegion package.
- *
- * (c) Azis Hapidin <azishapidin.com | azishapidin@gmail.com>
- *
- */
-
 namespace App\Models;
 
-use AzisHapidin\IndoRegion\Traits\RegencyTrait;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
-/**
- * Regency Model.
- */
+/** Wilayah dengan kode BPS (char) — data dari IndoRegion 3.0. */
 class Regency extends Model
 {
-    use RegencyTrait;
+    public $incrementing = false;
 
-    /**
-     * Table name.
-     *
-     * @var string
-     */
-    protected $table = 'regencies';
+    public $timestamps = false;
 
-    /**
-     * The attributes that should be hidden for arrays.
-     *
-     * @var array
-     */
-    protected $hidden = [
-        'province_id'
-    ];
+    protected $keyType = 'string';
 
-    /**
-     * Regency belongs to Province.
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
-     */
-    public function province()
+    public function province(): BelongsTo
     {
-        return $this->belongsTo(Province::class);
+        return $this->belongsTo(Province::class, 'province_id');
     }
 
-    /**
-     * Regency has many districts.
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
-     */
-    public function districts()
+    public function districts(): HasMany
     {
-        return $this->hasMany(District::class);
+        return $this->hasMany(District::class, 'regency_id');
     }
 }

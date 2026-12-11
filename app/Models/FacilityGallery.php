@@ -2,23 +2,15 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class FacilityGallery extends Model
 {
-    use HasFactory;
+    protected $fillable = ['photos', 'facilities_id'];
 
-    protected $fillable = [
-        'photos', 'facilities_id'
-    ];
-    
-    protected $hidden = [
-
-    ];
-
-    public function facility ()
+    public function facility(): BelongsTo
     {
-        return $this->belongsTo(Facility::class, 'facilities_id', 'id');
+        return $this->belongsTo(Facility::class, 'facilities_id');
     }
 }

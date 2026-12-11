@@ -1,65 +1,48 @@
 <?php
 
-namespace Tests\Feature\Auth;
-
 use App\Models\User;
-use App\Providers\RouteServiceProvider;
-use Illuminate\Auth\Events\Verified;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Event;
-use Illuminate\Support\Facades\URL;
-use Tests\TestCase;
+use Illuminate\Auth\Notifications\VerifyEmail;
+use Illuminate\Support\Facades\Notification;
 
-class EmailVerificationTest extends TestCase
+beforeEach(fn () => config(['app.frontend_url' => 'https://www.smkn1amuntai.sch.id']));
+
+function verificationUrlFor(User $user): string
 {
-    use RefreshDatabase;
+    Notification::fake();
+    test()->actingAs($user)->postJson('/api/v1/auth/email/verification-notification')->assertStatus(202);
 
-    public function test_email_verification_screen_can_be_rendered()
-    {
-        $user = User::factory()->create([
-            'email_verified_at' => null,
-        ]);
+    $link = null;
+    Notification::assertSentTo($user, VerifyEmail::class, function ($n) use ($user, &$link) {
+        $link = $n->toMail($user)->actionUrl;
 
-        $response = $this->actingAs($user)->get('/verify-email');
+        return true;
+    });
 
-        $response->assertStatus(200);
-    }
-
-    public function test_email_can_be_verified()
-    {
-        $user = User::factory()->create([
-            'email_verified_at' => null,
-        ]);
-
-        Event::fake();
-
-        $verificationUrl = URL::temporarySignedRoute(
-            'verification.verify',
-            now()->addMinutes(60),
-            ['id' => $user->id, 'hash' => sha1($user->email)]
-        );
-
-        $response = $this->actingAs($user)->get($verificationUrl);
-
-        Event::assertDispatched(Verified::class);
-        $this->assertTrue($user->fresh()->hasVerifiedEmail());
-        $response->assertRedirect(RouteServiceProvider::HOME.'?verified=1');
-    }
-
-    public function test_email_is_not_verified_with_invalid_hash()
-    {
-        $user = User::factory()->create([
-            'email_verified_at' => null,
-        ]);
-
-        $verificationUrl = URL::temporarySignedRoute(
-            'verification.verify',
-            now()->addMinutes(60),
-            ['id' => $user->id, 'hash' => sha1('wrong-email')]
-        );
-
-        $this->actingAs($user)->get($verificationUrl);
-
-        $this->assertFalse($user->fresh()->hasVerifiedEmail());
-    }
+    return $link;
 }
+
+it('sends a verification link that wraps the signed API url', function () {
+    $u = User::factory()->unverified()->create();
+    $link = verificationUrlFor($u);
+
+    expect($link)->toStartWith('https://www.smkn1amuntai.sch.id/verifikasi-email?url=');
+    parse_str(parse_url($link, PHP_URL_QUERY), $query);
+    expect($query['url'])->toStartWith(url('/api/v1/auth/email/verify/'));
+});
+
+it('verifies via the signed url', function () {
+    $u = User::factory()->unverified()->create();
+    parse_str(parse_url(verificationUrlFor($u), PHP_URL_QUERY), $query);
+
+    $this->actingAs($u)->getJson($query['url'])->assertNoContent();
+
+    expect($u->fresh()->hasVerifiedEmail())->toBeTrue();
+});
+
+it('rejects another user', function () {
+    $u = User::factory()->unverified()->create();
+    parse_str(parse_url(verificationUrlFor($u), PHP_URL_QUERY), $query);
+
+    $this->actingAs(User::factory()->create())->getJson($query['url'])->assertForbidden();
+    expect($u->fresh()->hasVerifiedEmail())->toBeFalse();
+});
