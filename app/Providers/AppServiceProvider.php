@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Auth\LegacyAwareUserProvider;
 use App\Enums\Role;
 use App\Models\Achievement;
 use App\Models\Agenda;
@@ -29,6 +30,7 @@ use App\Models\Vision;
 use App\Policies\AdminOnlyPolicy;
 use App\Policies\DownloadPolicy;
 use App\Policies\EditorialPolicy;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Sanctum\Sanctum;
@@ -48,6 +50,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Auth::provider('legacy-eloquent', fn ($app, array $config) => new LegacyAwareUserProvider($app['hash'], $config['model']));
+
         // Model tanpa policy khusus: hanya admin. (Elearning dan User ditemukan otomatis lewat App\Policies.)
         foreach ([
             Achievement::class, Agenda::class, Banner::class, ClassRoom::class, Competency::class,

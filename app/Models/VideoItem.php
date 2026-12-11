@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\DispatchesContentChanged;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class VideoItem extends Model
 {
+    use DispatchesContentChanged;
+
     protected $fillable = ['name', 'videos', 'video_categories_id'];
 
     public function videoCategory(): BelongsTo
