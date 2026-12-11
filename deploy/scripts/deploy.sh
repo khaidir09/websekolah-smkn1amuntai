@@ -257,8 +257,8 @@ do_deploy() {
     rm -rf "${release_dir}/storage"
     run_as_app ln -sfn "${SHARED_DIR}/storage" "${release_dir}/storage"
 
-    # Pastikan direktori cache bootstrap dapat ditulis aplikasi
-    run_as_app mkdir -p "${release_dir}/bootstrap/cache"
+    # Pastikan direktori cache bootstrap, views (untuk view:cache), dan purifier tersedia
+    run_as_app mkdir -p "${release_dir}/bootstrap/cache" "${release_dir}/resources/views" "${SHARED_DIR}/storage/app/purifier"
 
     # Pasang dependensi PHP produksi
     log "Menjalankan composer install (--no-dev --optimize-autoloader)..."

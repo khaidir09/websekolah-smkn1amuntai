@@ -134,7 +134,7 @@ sudo useradd --system --create-home --home-dir /home/smkn1 --shell /bin/bash smk
 sudo usermod -aG smkn1 www-data
 
 # Struktur direktori rilis
-sudo mkdir -p /var/www/smkn1amuntai/{releases,shared/storage/{app/public,app/private,framework/{cache/data,sessions,views},logs}}
+sudo mkdir -p /var/www/smkn1amuntai/{releases,shared/storage/{app/public,app/private,app/purifier,framework/{cache/data,sessions,views},logs}}
 sudo chown -R smkn1:smkn1 /var/www/smkn1amuntai
 sudo chmod 750 /var/www/smkn1amuntai
 sudo chmod -R 755 /var/www/smkn1amuntai/shared/storage/app/public
