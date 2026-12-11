@@ -31,6 +31,7 @@ use App\Policies\DownloadPolicy;
 use App\Policies\EditorialPolicy;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Sanctum\Sanctum;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -59,6 +60,9 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(News::class, EditorialPolicy::class);
         Gate::policy(Information::class, EditorialPolicy::class);
         Gate::policy(Download::class, DownloadPolicy::class);
+
+        // Tanpa personal access token: header Bearer tidak pernah dipakai untuk autentikasi.
+        Sanctum::getAccessTokenFromRequestUsing(fn () => null);
 
         // Dokumentasi API (Scramble) terbuka di luar produksi; di produksi hanya untuk admin.
         Gate::define('viewApiDocs', fn (?User $user = null) => ! app()->isProduction() || (bool) $user?->hasRole(Role::Admin));
