@@ -51,7 +51,7 @@ Hasil yang diharapkan dari `roles:migrate-legacy` di produksi: `admin` 4, `guru`
 ## Data produksi yang masih ditunggu
 
 Hasil query ini tidak menghambat pengerjaan, tapi wajib dicek sebelum peralihan di Fase 7:
-- `SELECT LEFT(password,4), COUNT(*) FROM users GROUP BY 1;` untuk memastikan Review Focus 1 sudah mencakup semua bentuk hash.
+- `SELECT LEFT(password,7), COUNT(*) FROM users GROUP BY 1;` untuk memastikan Review Focus 1 sudah mencakup semua bentuk hash dan melihat cost-nya.
 - `SELECT COUNT(*) FROM users WHERE status='Guru' AND class_rooms_id IS NOT NULL;` dan `SELECT COUNT(*) FROM class_rooms WHERE users_id IS NOT NULL;`. Fase 0 menentukan wali kelas dari `users.class_rooms_id`, padahal `class_rooms.users_id` juga ada. Kalau kedua angka berbeda, pengguna harus memutuskan mana yang jadi sumber kebenaran.
 
 ---

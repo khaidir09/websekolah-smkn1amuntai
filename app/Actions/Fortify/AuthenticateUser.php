@@ -18,7 +18,9 @@ class AuthenticateUser
 
         if (! $user) {
             // Hash tiruan agar waktu respons tidak membocorkan email yang terdaftar.
-            Hash::check($password, '$2y$12$'.str_repeat('a', 53));
+            // Cost 10 = cost hash lama (Laravel 8), jadi waktunya sama dengan akun lama sampai
+            // di-rehash saat login. Tinjau ulang cost-nya saat peralihan (Fase 7).
+            Hash::check($password, '$2y$10$08LUGnfREapiwojaEqwD4e1x.BlNvnL8YTX/Asmfpj65r/STT5pi.');
 
             return null;
         }

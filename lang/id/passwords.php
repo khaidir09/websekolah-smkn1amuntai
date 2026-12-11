@@ -6,5 +6,5 @@ return [
     'sent_generic' => 'Jika email terdaftar, kami telah mengirim tautan pengaturan ulang kata sandi.',
     'throttled' => 'Mohon tunggu sebelum mencoba lagi.',
     'token' => 'Token pengaturan ulang kata sandi tidak valid atau sudah kedaluwarsa.',
-    'user' => 'Kami tidak dapat menemukan pengguna dengan email tersebut.',
+    'user' => 'Token pengaturan ulang kata sandi tidak valid atau sudah kedaluwarsa.',
 ];

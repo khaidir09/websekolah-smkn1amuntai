@@ -74,11 +74,27 @@ it('resets the password, verifies the email, and stores the token in password_re
     expect($u->fresh()->email_verified_at)->not->toBeNull();
 });
 
-it('rejects an invalid token', function () {
-    $u = User::factory()->create();
+it('rejects an invalid token without side effects', function () {
+    $u = User::factory()->unverified()->create(['password' => 'lama12345']);
 
     $this->postJson('/api/v1/auth/reset-password', [
         'token' => 'salah', 'email' => $u->email,
         'password' => 'baru12345', 'password_confirmation' => 'baru12345',
     ])->assertStatus(422)->assertJsonValidationErrors('email');
+
+    expect($u->fresh()->email_verified_at)->toBeNull();
+    $this->postJson('/api/v1/auth/login', ['email' => $u->email, 'password' => 'lama12345'])->assertOk();
+});
+
+it('answers reset with unknown email exactly like a known email with a bad token', function () {
+    $u = User::factory()->create();
+    $payload = ['token' => 'salah', 'password' => 'baru12345', 'password_confirmation' => 'baru12345'];
+
+    $known = $this->postJson('/api/v1/auth/reset-password', $payload + ['email' => $u->email]);
+    $unknown = $this->postJson('/api/v1/auth/reset-password', $payload + ['email' => 'tidak-ada@example.test']);
+
+    expect($known->status())->toBe(422)
+        ->and($unknown->status())->toBe($known->status())
+        ->and($unknown->json())->toBe($known->json())
+        ->and($known->json('errors.email.0'))->toBe(__('passwords.token'));
 });
