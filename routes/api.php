@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Api\Account\LearningController;
+use App\Http\Controllers\Api\Account\ProfileController;
 use App\Http\Controllers\Api\MeController;
 use App\Http\Controllers\Api\Public\CompetencyController;
 use App\Http\Controllers\Api\Public\ContentController;
@@ -17,6 +19,23 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', fn () => ['name' => config('app.name'), 'version' => 'v1'])->name('api.v1.index');
 
 Route::get('/me', MeController::class)->middleware('auth:sanctum')->name('api.v1.me');
+
+// Area akun (Nuxt /siswa/*, /TAS/*). Data pribadi tidak boleh di-cache di mana pun.
+Route::middleware(['auth:sanctum', 'cache.headers:no_store;private'])->prefix('me')->name('api.v1.me.')
+    ->controller(ProfileController::class)->group(function () {
+        Route::get('profile', 'show')->name('profile');
+        Route::put('profile', 'update')->middleware('throttle:6,1')->name('profile.update');
+        Route::post('avatar', 'avatar')->middleware('throttle:10,1')->name('avatar');
+        Route::get('personal-info', 'personalInfo')->middleware('verified')->name('personal-info');
+    });
+
+// E-learning dan unduhan: semua akun login dengan email terverifikasi (sama dengan aplikasi lama).
+Route::middleware(['auth:sanctum', 'verified'])->name('api.v1.')->controller(LearningController::class)->group(function () {
+    Route::get('courses/{course}/elearnings', 'elearnings')->whereNumber('course')->name('courses.elearnings');
+    Route::get('elearnings/{elearning}/file', 'elearningFile')->whereNumber('elearning')->name('elearnings.file');
+    Route::get('downloads', 'downloads')->name('downloads.index');
+    Route::get('downloads/{download}/file', 'downloadFile')->whereNumber('download')->name('downloads.file');
+});
 
 // API publik read-only untuk portal Nuxt.
 Route::name('api.v1.')->group(function () {
