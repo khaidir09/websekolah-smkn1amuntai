@@ -62,15 +62,15 @@ Selama Fase 1–5, aplikasi Blade lama tetap melayani pengguna. Peralihan dilaku
 | Fase | Isi | Deliverable yang bisa diverifikasi |
 |---|---|---|
 | **0** | Lingkungan test, baseline skema, hotfix keamanan di Laravel 8 | Task 1–6 di bawah; semua test hijau; bisa di-deploy ke produksi lama |
-| 1 | Backend Laravel 13 dari skeleton baru: porting model, migrasi, dan seeder; hapus `laravel/ui`, `breeze`, `doctrine/dbal`, `fideloper/proxy`, `fruitcake/laravel-cors`, `facade/ignition`, `fzaninotto/faker`, `yajra/datatables`; Sentry 4; perbaiki FK wilayah di `User` (`origin_provinces_id` dkk.); pasang Sanctum dan Scramble | `composer audit` bersih; test Fase 0 yang masih relevan (factory, slug, upload) hijau; `/docs/api` terbuka |
+| 1 ✅ | Backend Laravel 13 dari skeleton baru: porting model, migrasi, dan seeder; hapus `laravel/ui`, `breeze`, `doctrine/dbal`, `fideloper/proxy`, `fruitcake/laravel-cors`, `facade/ignition`, `fzaninotto/faker`, `yajra/datatables`; Sentry 4; perbaiki FK wilayah di `User` (`origin_provinces_id` dkk.); pasang Sanctum dan Scramble | `composer audit` bersih; test Fase 0 yang masih relevan (factory, slug, upload) hijau; `/docs/api` terbuka |
 | 2 | Auth & peran: Fortify headless (login, registrasi siswa, reset, verifikasi email sebagai endpoint JSON), cookie SPA Sanctum, spatie/laravel-permission dengan peran `admin`, `osis`, `guru`, `wali_kelas`, `tas`, `siswa`, command `roles:migrate-legacy` dari `is_admin`/`status`, Policies untuk tiap model | Jumlah akun per peran di salinan DB produksi = distribusi lama; `AuthorizationMatrixTest` hijau; akun lama bisa login lewat `POST /login` dengan password lama |
 | 3 | Panel Filament `/admin` (semua Resource + Settings page untuk konten tunggal; OSIS hanya Berita & Informasi) dan `/guru` (e-learning milik sendiri, siswa kelas binaan); RichEditor + purifier; upload dengan validasi MIME/ukuran; hook `saved`/`deleted` memanggil `ContentChanged` event | Test Filament CRUD + otorisasi per peran; skenario Task 3–5 Fase 0 lulus di panel baru |
 | 4 | API publik read-only `/api/v1`: `home`, `news`, `informations`, `agendas`, `achievements`, `competencies`, `facilities`, `videos`, `teachers`, `staff`, `pages/{sambutan,sejarah,visi-misi,tata-tertib,lambang,kalender,struktur,akreditasi}`, `regions/*`; `POST /api/v1/suggestions` dengan rate limit + Turnstile; query `HomeController` diganti `latest()->limit()` + satu query agregat ber-cache | Contract test per endpoint (struktur JSON + 404 untuk ID/slug salah); `home` ≤ 8 query; spesifikasi OpenAPI dari Scramble di-commit |
 | 5 | `frontend/` Nuxt 4 portal publik: semua URL publik lama di-port 1:1, `useSeoMeta` per halaman (title, description, OG image, canonical), JSON-LD `EducationalOrganization`/`NewsArticle`, sitemap, `routeRules` SWR 60 detik + endpoint `/api/_purge` yang dipanggil listener `ContentChanged` | Playwright: setiap URL di daftar lama → 200 dan `<title>` sesuai konten; Lighthouse SEO ≥ 95; preview WhatsApp/Facebook menampilkan judul dan gambar berita; konten baru tampil ≤ 60 detik setelah disimpan di Filament |
 | 6 | Area akun Nuxt: `/login`, `/register`, `/siswa/{dashboard,akun-saya,informasi-pribadi,foto-profil}`, `/TAS/{akun-saya,foto-profil}`, `/e-learning/{id}`, `/download`; API `/api/v1/me`, `/me/profile`, `/me/personal-info`, `/me/avatar` dengan whitelist field dari Task 3 Fase 0; dropdown wilayah bertingkat | API: 401 untuk tamu, field terlarang diabaikan (test Task 3 di-port); Playwright: siswa menyimpan informasi pribadi di viewport 375 px |
-| 7 | Deploy & peralihan: VPS (Nginx + PHP-FPM + Node/systemd), CI GitHub Actions dengan job `backend` (Pint, Larastan, Pest) dan `frontend` (lint, Vitest, build, Playwright), backup terjadwal, security headers, dokumentasi serah terima, dry-run di staging dengan snapshot produksi; hapus semua view Blade publik dan route `web.php` lama | CI hijau; dry-run tanpa error; checklist pasca-peralihan: login 5 peran, publikasi 1 berita, sitemap, SSL, Sentry di kedua aplikasi |
+| 7 | Deploy & peralihan: VPS (Nginx + PHP-FPM + Node/systemd), CI GitHub Actions dengan job `backend` (Pint, Larastan, Pest) dan `frontend` (lint, Vitest, build, Playwright), backup terjadwal, security headers, dokumentasi serah terima, dry-run di staging dengan snapshot produksi; peralihan = deploy branch backend baru menggantikan `master` (view Blade dan route lama sudah tidak ada di branch baru sejak Fase 1), migrasi `2026_12_11_*` dan `2026_12_12_*` dijalankan dengan `--path` | CI hijau; dry-run tanpa error; checklist pasca-peralihan: login 5 peran, publikasi 1 berita, sitemap, SSL, Sentry di kedua aplikasi |
 
-Pengganti paket: `yajra/datatables` → Filament Tables; `azishapidin/indoregion` → `laravolt/indonesia` atau `creasi/laravel-nusa`, dengan ID wilayah lama dipetakan dan diverifikasi (keputusan di Fase 1); CKEditor CDN → Filament RichEditor + purifier; Livewire 2 + Bootstrap + jQuery + Vue 2 → Nuxt 4 + Tailwind 4; Mix → dihapus; PHPUnit 9 → Pest.
+Pengganti paket: `yajra/datatables` → Filament Tables; `azishapidin/indoregion` → tanpa paket: tabel `provinces`/`regencies`/`districts` dan ID BPS yang ada tetap dipakai, data seed disimpan di `database/data/regions/` (keputusan Fase 1); CKEditor CDN → Filament RichEditor + purifier; Livewire 2 + Bootstrap + jQuery + Vue 2 → Nuxt 4 + Tailwind 4; Mix → dihapus; PHPUnit 9 → Pest.
 
 ---
 
@@ -181,3 +181,17 @@ Enam controller (`{Guru,Siswa,TAS}/DashboardAkunSayaController@update`, `{Guru,S
 - [ ] **Step 5:** Commit: `fix: remove duplicate laravel/ui auth routes, fix berita slug source`
 
 **Selesai Fase 0:** deploy ke produksi lama. Lalu tulis plan rinci Fase 1. Skenario di `tests/Feature/Security/*` menjadi daftar kasus yang wajib di-port ke panel Filament (Fase 3) dan API `/me` (Fase 6).
+
+---
+
+## Status Fase 1 (selesai 2026-12-11)
+
+Rincian ada di `2026-12-11-fase-1-backend-laravel-13.md`, branch `feat/fase-1-backend`. Aplikasi lama (controller, Blade, Livewire) tidak dibawa ke branch ini; rujukannya ada di `master`.
+
+Skenario test Fase 0 yang menunggu di-port (sumber: `tests/Feature/Security/*` di branch `fix/fase-0-keamanan`):
+- `RouteAccessTest`, `AuthRoutesTest` → Fase 2 (auth) dan Fase 6 (`/api/v1/me/*` → 401, middleware Nuxt).
+- `GalleryTest`, `GuruScopeTest`, `ReviewFixesTest` → Fase 3 (panel Filament). Aturan upload sudah tersedia di `App\Support\UploadRules`.
+- `SelfProfileUpdateTest`, `PersonalInfoLimitsTest` → Fase 6. Perlu ditinjau ulang, karena data siswa dan pegawai akan disinkron dari API sistem lain.
+
+Temuan Fase 1 yang perlu ditindaklanjuti:
+- Tabel wilayah di produksi tidak punya primary key. Cek duplikat `id` di data produksi sebelum membuat API `regions/*` di Fase 4.
