@@ -3,7 +3,6 @@
 namespace App\Actions\Fortify;
 
 use App\Models\User;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 use Laravel\Fortify\Contracts\ResetsUserPasswords;
@@ -25,8 +24,10 @@ class ResetUserPassword implements ResetsUserPasswords
             'password' => $this->passwordRules(),
         ])->validate();
 
+        // Reset lewat tautan email membuktikan kepemilikan email, sekaligus mengaktifkan akun.
         $user->forceFill([
-            'password' => Hash::make($input['password']),
+            'password' => $input['password'], // di-hash oleh cast `hashed`
+            'email_verified_at' => $user->email_verified_at ?? now(),
         ])->save();
     }
 }
