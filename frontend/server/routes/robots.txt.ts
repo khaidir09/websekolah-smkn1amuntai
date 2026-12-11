@@ -6,7 +6,7 @@ export default defineEventHandler((event) => {
   return [
     'User-agent: *',
     indexable ? 'Disallow: /api/' : 'Disallow: /',
-    ...(indexable ? ['Disallow: /login', 'Disallow: /siswa/', 'Disallow: /TAS/'] : []),
+    ...(indexable ? ['Disallow: /login', 'Disallow: /lupa-password', 'Disallow: /reset-password', 'Disallow: /verifikasi-email', 'Disallow: /siswa/', 'Disallow: /TAS/', 'Disallow: /download'] : []),
     '',
     `Sitemap: ${site.url.replace(/\/$/, '')}/sitemap.xml`,
     '',

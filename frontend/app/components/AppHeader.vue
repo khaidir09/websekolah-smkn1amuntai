@@ -95,7 +95,12 @@ onBeforeUnmount(() => {
             <NuxtLink to="/e-learning" class="nav-link" :class="{ 'nav-link-active': isActivePath(route.path, '/e-learning') }">E-Learning</NuxtLink>
           </li>
         </ul>
-        <NuxtLink to="/login" class="btn-primary mt-3 w-full lg:mt-0 lg:w-auto lg:px-8">Masuk</NuxtLink>
+        <ClientOnly>
+          <AccountButton />
+          <template #fallback>
+            <NuxtLink to="/login" class="btn-primary mt-3 w-full lg:mt-0 lg:w-auto lg:px-8">Masuk</NuxtLink>
+          </template>
+        </ClientOnly>
       </div>
     </nav>
   </header>

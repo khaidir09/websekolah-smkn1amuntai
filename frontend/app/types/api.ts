@@ -90,3 +90,45 @@ export interface Home {
 export interface Sambutan { sambutan: string | null, photo_url: string | null, updated_at: string | null }
 export interface VisiMisi { visi: string | null, misi: string | null, tujuan: string | null, sasaran: string | null, updated_at: string | null }
 export interface TataTertib { document_url: string | null, updated_at: string | null }
+
+/** Peran spatie dari backend. */
+export type Role = 'admin' | 'osis' | 'guru' | 'wali_kelas' | 'tas' | 'siswa'
+
+/** `GET /me`: akun yang sedang login. */
+export interface Me {
+  id: number
+  name: string
+  email: string
+  status: string | null
+  roles: Role[]
+  class_room_id: number | null
+  avatar_url: string | null
+  email_verified: boolean
+}
+
+/** `GET /me/profile`: akun + kelas (siswa). */
+export interface Profile extends Me {
+  nisn: string | null
+  nip: string | null
+  class_room: { id: number, name: string, competency: string | null, homeroom_teacher: string | null } | null
+}
+
+export interface AddressInfo { address: string | null, province: string | null, regency: string | null, district: string | null, postal_code: string | null }
+export interface ParentInfo { name: string | null, nik: string | null, birth_date: string | null, education: string | null, job: string | null, income: string | null, phone_number: string | null, email: string | null }
+
+/** `GET /me/personal-info`: data pribadi siswa, hanya baca. */
+export interface PersonalInfo {
+  editable: false
+  student: { name: string, nisn: string | null, nik: string | null, gender: string | null, religion: string | null, birth_place: string | null, birth_date: string | null, phone_number: string | null, kip_owner: string | null }
+  origin_address: AddressInfo
+  parent_address: AddressInfo
+  current_address: AddressInfo
+  father: ParentInfo
+  mother: ParentInfo
+}
+
+export interface ElearningItem { id: number, title: string, teacher: string | null, class: string | null, competency: string | null, published_at: string | null, file_url: string }
+export interface DownloadItem { id: number, name: string, extension: string | null, published_at: string | null, file_url: string }
+
+/** Error validasi Laravel 422. */
+export interface ValidationErrorBody { message?: string, errors?: Record<string, string[]> }

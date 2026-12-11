@@ -21,8 +21,20 @@ pnpm typecheck
   pegawai berubah (`FRONTEND_PURGE_URL`/`FRONTEND_PURGE_TOKEN` di Laravel = `NUXT_PURGE_TOKEN` di sini).
   Satu proses Node saja; kalau nanti dijalankan beberapa instance, ganti storage `cache` ke Redis.
 
+## Area akun (Fase 6)
+
+- Halaman `/login`, `/lupa-password`, `/reset-password`, `/verifikasi-email`, `/siswa/**`, `/TAS/**`,
+  `/e-learning/:id`, `/download` dirender hanya di browser (`ssr: false`), dengan header `Cache-Control: no-store`
+  dan `X-Robots-Tag: noindex`. Jangan memakai pola `/e-learning/*` di `routeRules`, karena pola itu juga cocok dengan `/e-learning`.
+- `useAuth()` memanggil API langsung dari browser dengan cookie sesi Sanctum dan header `X-XSRF-TOKEN`.
+  Syaratnya: frontend dan API berada di domain induk yang sama (`SESSION_DOMAIN=.smkn1amuntai.sch.id`,
+  `SANCTUM_STATEFUL_DOMAINS=www.smkn1amuntai.sch.id`, `CORS_ALLOWED_ORIGINS=https://www.smkn1amuntai.sch.id`).
+- Navbar hanya memanggil `/me` kalau ada cookie penanda `smkn1_session_hint` (bukan rahasia).
+- Guru, wali kelas, admin, dan OSIS diarahkan ke panel Filament (`NUXT_PUBLIC_BACKEND_URL` + `/guru` atau `/admin`).
+- Mock API (`tests/mock-api/account.mjs`) meniru cookie sesi dan CSRF Sanctum. Akun uji: `siswa@`, `baru@` (belum terverifikasi),
+  `tas@`, `guru@example.test`, semuanya dengan password `password`.
+
 ## Catatan
 
 - `v-html` hanya ada di `ProseHtml.vue`; isinya HTML yang sudah dibersihkan API.
-- Halaman `/login`, `/e-learning/{id}`, `/download` dibuat di Fase 6. Sampai saat itu tautannya menampilkan 404.
 - Peringatan `pnpm audit` (`tar`, `minimatch`) berasal dari dependensi build nitropack, tidak ikut di `.output`.
