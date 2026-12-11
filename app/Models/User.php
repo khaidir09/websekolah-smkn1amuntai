@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\Role;
+use App\Models\Concerns\CleansUpFiles;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
@@ -22,7 +23,7 @@ use Spatie\Permission\Traits\HasRoles;
 class User extends Authenticatable implements FilamentUser, MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, HasRoles, Notifiable, SoftDeletes;
+    use CleansUpFiles, HasFactory, HasRoles, Notifiable, SoftDeletes;
 
     protected $fillable = [
         'name', 'email', 'password', 'avatar', 'nip', 'phone_number', 'address', 'competencies_id',
@@ -36,6 +37,9 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     ];
 
     protected $hidden = ['password', 'remember_token'];
+
+    /** Foto profil di disk public (`assets/user/*`). */
+    protected array $fileColumns = ['avatar'];
 
     protected function casts(): array
     {

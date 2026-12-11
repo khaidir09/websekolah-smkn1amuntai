@@ -59,6 +59,7 @@ it('renders every index and edit page with data', function () {
         Download::create(['name' => 'Formulir', 'document' => 'assets/download/a.pdf']),
         Elearning::create(['judul_materi' => 'IP', 'courses_id' => $course->id, 'class' => '10', 'competencies_id' => $competency->id, 'users_id' => $guru->id, 'document' => 'assets/elearning/a.pdf']),
         Suggestion::create(['name' => 'Wali', 'phone_number' => '08', 'saran' => 'Bagus']),
+        $guru,
     ];
     FacilityGallery::create(['photos' => 'assets/facility/a.jpg', 'facilities_id' => $facility->id]);
 
