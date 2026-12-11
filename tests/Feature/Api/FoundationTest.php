@@ -33,3 +33,15 @@ it('has no backend root page in production', function () {
 
     $this->get('/')->assertNotFound();
 });
+
+it('allows credentialed CORS requests from the www frontend', function (string $uri) {
+    $this->withHeaders(['Origin' => 'https://www.smkn1amuntai.sch.id'])->get($uri)
+        ->assertHeader('Access-Control-Allow-Origin', 'https://www.smkn1amuntai.sch.id')
+        ->assertHeader('Access-Control-Allow-Credentials', 'true');
+})->with(['/api/v1', '/sanctum/csrf-cookie']);
+
+it('never reflects a foreign origin', function () {
+    $response = $this->withHeaders(['Origin' => 'https://evil.example'])->get('/api/v1');
+
+    expect($response->headers->get('Access-Control-Allow-Origin'))->not->toBe('https://evil.example');
+});
