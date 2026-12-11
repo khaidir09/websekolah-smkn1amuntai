@@ -66,7 +66,7 @@ Selama Fase 1–5, aplikasi Blade lama tetap melayani pengguna. Peralihan dilaku
 | 2 ✅ | Auth & peran: Fortify headless (login, reset password sebagai aktivasi akun, verifikasi email sebagai endpoint JSON; tanpa registrasi mandiri, keputusan 2026-12-11), cookie SPA Sanctum, spatie/laravel-permission dengan peran `admin`, `osis`, `guru`, `wali_kelas`, `tas`, `siswa`, command `roles:migrate-legacy` dari `is_admin`/`status`, Policies untuk tiap model | Jumlah akun per peran di salinan DB produksi = distribusi lama; `AuthorizationMatrixTest` hijau; akun lama bisa login lewat `POST /api/v1/auth/login` dengan password lama |
 | 3 ✅ | Panel Filament `/admin` (semua Resource + Settings page untuk konten tunggal; OSIS hanya Berita & Informasi) dan `/guru` (e-learning milik sendiri, siswa kelas binaan); RichEditor + purifier; upload dengan validasi MIME/ukuran; hook `saved`/`deleted` memanggil `ContentChanged` event | Test Filament CRUD + otorisasi per peran; skenario Task 3–5 Fase 0 lulus di panel baru |
 | 4 ✅ | API publik read-only `/api/v1`: `home`, `news`, `informations`, `agendas`, `achievements`, `competencies`, `facilities`, `videos`, `teachers`, `staff`, `pages/{sambutan,sejarah,visi-misi,tata-tertib,lambang,kalender,struktur,akreditasi}`, `regions/*`; `POST /api/v1/suggestions` dengan rate limit + Turnstile; query `HomeController` diganti `latest()->limit()` + satu query agregat ber-cache | Contract test per endpoint (struktur JSON + 404 untuk ID/slug salah); `home` ≤ 8 query; spesifikasi OpenAPI dari Scramble di-commit |
-| 5 | `frontend/` Nuxt 4 portal publik: semua URL publik lama di-port 1:1, `useSeoMeta` per halaman (title, description, OG image, canonical), JSON-LD `EducationalOrganization`/`NewsArticle`, sitemap, `routeRules` SWR 60 detik + endpoint `/api/_purge` yang dipanggil listener `ContentChanged` | Playwright: setiap URL di daftar lama → 200 dan `<title>` sesuai konten; Lighthouse SEO ≥ 95; preview WhatsApp/Facebook menampilkan judul dan gambar berita; konten baru tampil ≤ 60 detik setelah disimpan di Filament |
+| 5 ✅ | `frontend/` Nuxt 4 portal publik: semua URL publik lama di-port 1:1, `useSeoMeta` per halaman (title, description, OG image, canonical), JSON-LD `EducationalOrganization`/`NewsArticle`, sitemap, `routeRules` SWR 60 detik + endpoint `/api/_purge` yang dipanggil listener `ContentChanged` | Playwright: setiap URL di daftar lama → 200 dan `<title>` sesuai konten; Lighthouse SEO ≥ 95; preview WhatsApp/Facebook menampilkan judul dan gambar berita; konten baru tampil ≤ 60 detik setelah disimpan di Filament |
 | 6 | Area akun Nuxt: `/login`, `/reset-password`, `/verifikasi-email`, `/siswa/{dashboard,akun-saya,informasi-pribadi,foto-profil}`, `/TAS/{akun-saya,foto-profil}`, `/e-learning/{id}`, `/download`; API `/api/v1/me`, `/me/profile`, `/me/personal-info`, `/me/avatar` dengan whitelist field dari Task 3 Fase 0; dropdown wilayah bertingkat | API: 401 untuk tamu, field terlarang diabaikan (test Task 3 di-port); Playwright: siswa menyimpan informasi pribadi di viewport 375 px |
 | 7 | Deploy & peralihan: VPS (Nginx + PHP-FPM + Node/systemd), CI GitHub Actions dengan job `backend` (Pint, Larastan, Pest) dan `frontend` (lint, Vitest, build, Playwright), backup terjadwal, security headers, dokumentasi serah terima, dry-run di staging dengan snapshot produksi; peralihan = deploy branch backend baru menggantikan `master` (view Blade dan route lama sudah tidak ada di branch baru sejak Fase 1), migrasi `2026_12_11_*` dan `2026_12_12_*` dijalankan dengan `--path` | CI hijau; dry-run tanpa error; checklist pasca-peralihan: login 5 peran, publikasi 1 berita, sitemap, SSL, Sentry di kedua aplikasi |
 
@@ -184,12 +184,32 @@ Enam controller (`{Guru,Siswa,TAS}/DashboardAkunSayaController@update`, `{Guru,S
 
 ---
 
+## Status Fase 5 (selesai 2026-12-11)
+
+Rincian ada di `2026-12-11-fase-5-nuxt-portal.md`, branch `feat/fase-5-nuxt`. Aplikasi Nuxt 4.7 di `frontend/` (Tailwind 4, @nuxtjs/sitemap). Hasil: Vitest 10 lolos, Playwright 41 lolos (desktop + mobile, terhadap build produksi dan mock API), `nuxt typecheck` bersih, Pest 269 lolos. Lighthouse (mobile, server lokal): SEO 100 di beranda, detail berita, tenaga pendidik, dan saran; aksesibilitas 98–100; performa 82–84 tanpa kompresi HTTP.
+
+Keputusan yang diambil di fase ini:
+- Alamat dan nomor HP guru/TAS tidak dikirim API dan tidak ditampilkan (dikonfirmasi pengguna).
+- Purge menghapus **seluruh** cache halaman Nitro, bukan per path. Situs kecil, jadi pemetaan tabel → path tidak sepadan dengan risikonya. Laravel memanggilnya lewat `defer()` sekali per request; kegagalan hanya dicatat di log.
+- `User` memicu `ContentChanged('users')` dan `EmployeeStats::forget()` saat dibuat, dihapus, dipulihkan, atau saat kolom publiknya berubah (`User::PUBLIC_COLUMNS`). Event spatie diaktifkan (`permission.events_enabled`) agar perubahan peran juga memicunya.
+- Daftar berita/informasi/prestasi/agenda memakai paginasi `?page=` (bisa dirayapi), bukan "muat lebih banyak" Livewire. Pencarian guru/TAS memakai `?search=`.
+- Grafik doughnut Chart.js diganti bar CSS; carousel Owl/Bootstrap diganti scroll-snap. Tidak ada library UI.
+- Embed YouTube selalu lewat `youtube-nocookie.com`, dan hanya URL `/embed/` https yang dirender.
+- Gambar statis lama dikonversi ke WebP (kalender 2,6 MB → 400 KB). Gambar konten dari API belum dioptimasi (lihat Fase 7).
+
+Catatan untuk fase berikutnya:
+- Fase 6: halaman publik di-cache SWR, jadi status login di navbar harus dirender di sisi klien (`<ClientOnly>`). Halaman akun (`/login`, `/siswa/**`, `/TAS/**`, `/e-learning/*`, `/download`) wajib `swr: false` / `ssr: false` di `routeRules`. Ganti catch-all `[...slug].vue` kalau mengganggu.
+- Fase 7: Nginx `gzip`/`brotli` untuk respons Node dan `gzip_static on` untuk `/_nuxt/` (build sudah membuat `.gz`/`.br`). Cache panjang (`immutable`) untuk `/_nuxt/*`. Env Nuxt: `NUXT_API_BASE` (internal), `NUXT_PUBLIC_API_BASE`, `NUXT_SITE_URL`, `NUXT_PURGE_TOKEN`, `NUXT_PUBLIC_TURNSTILE_SITE_KEY`; env Laravel: `FRONTEND_PURGE_URL` (alamat internal Node), `FRONTEND_PURGE_TOKEN`. Pastikan `/api/_purge` tidak bisa diakses dari luar atau minimal token panjang acak.
+- Fase 7: CI job `frontend` = `pnpm install --frozen-lockfile`, `pnpm typecheck`, `pnpm test`, `pnpm build`, Playwright (image `mcr.microsoft.com/playwright`, lihat `frontend/run-e2e.sh`). Lighthouse ulang di staging dengan data asli.
+- Fase 7: uji sekali dengan API Laravel asli + snapshot produksi. E2E Fase 5 memakai mock API yang mengikuti kontrak; perbedaan data lama (slug kosong, foto hilang, embed bukan YouTube) baru terlihat di sana.
+- Gambar upload (banner, berita) dikirim ukuran asli. Pertimbangkan konversi/thumbnail saat upload di Filament.
+
 ## Status Fase 4 (selesai 2026-12-11)
 
 Rincian ada di `2026-12-11-fase-4-api-publik.md`, branch `feat/fase-4-api-publik`. Hasil: 263 test lolos, `composer audit` bersih, spesifikasi OpenAPI di `docs/api/openapi.json` (ekspor ulang dengan `php artisan scramble:export --path=docs/api/openapi.json` setiap kali kontrak berubah).
 
 Keputusan yang diambil di fase ini:
-- **Data pribadi pegawai tidak dipublikasikan.** Halaman guru/TAS lama menampilkan alamat dan nomor HP. `teachers`/`staff` kini hanya mengirim nama, NIP, status kepegawaian, dan foto. Menunggu konfirmasi pengguna; kalau sekolah ingin kontak tetap tampil, tambahkan field di `EmployeeResource`.
+- **Data pribadi pegawai tidak dipublikasikan.** Halaman guru/TAS lama menampilkan alamat dan nomor HP. `teachers`/`staff` kini hanya mengirim nama, NIP, status kepegawaian, dan foto. **Dikonfirmasi pengguna 2026-12-11.**
 - Guru/TAS ditentukan dari peran spatie, bukan `users.status`. Statistik pegawai di beranda memakai satu query agregat yang di-cache 10 menit (`EmployeeStats`); `status_pegawai` kosong masuk ke `Lainnya`.
 - HTML dibersihkan saat output (`PublicHtml`), jadi konten lama di DB aman tanpa command sekali jalan. Catatan Fase 3 soal `content:purify` tidak diperlukan lagi.
 - Halaman `akreditasi`, `lambang`, `kalender` tidak punya endpoint (statis, pindah ke Nuxt).

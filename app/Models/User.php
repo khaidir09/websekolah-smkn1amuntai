@@ -3,7 +3,9 @@
 namespace App\Models;
 
 use App\Enums\Role;
+use App\Events\ContentChanged;
 use App\Models\Concerns\CleansUpFiles;
+use App\Support\EmployeeStats;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
@@ -37,6 +39,26 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     ];
 
     protected $hidden = ['password', 'remember_token'];
+
+    /** Kolom yang tampil di halaman publik (tenaga pendidik/administrasi, struktur, guru produktif, statistik). */
+    public const PUBLIC_COLUMNS = ['name', 'nip', 'status_pegawai', 'avatar', 'competencies_id', 'deleted_at'];
+
+    protected static function booted(): void
+    {
+        // Perubahan akun bisa mengubah halaman publik: kosongkan statistik pegawai dan cache Nuxt.
+        $changed = function (self $user, string $action): void {
+            EmployeeStats::forget();
+            ContentChanged::dispatch($user->getTable(), (int) $user->getKey(), $action);
+        };
+
+        static::created(fn (self $user) => $changed($user, 'saved'));
+        static::updated(function (self $user) use ($changed) {
+            if ($user->wasChanged(self::PUBLIC_COLUMNS)) {
+                $changed($user, 'saved');
+            }
+        });
+        static::deleted(fn (self $user) => $changed($user, 'deleted'));
+    }
 
     /** Foto profil di disk public (`assets/user/*`). */
     protected array $fileColumns = ['avatar'];
