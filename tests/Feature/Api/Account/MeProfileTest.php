@@ -2,7 +2,7 @@
 
 use App\Models\ClassRoom;
 use App\Models\User;
-use Illuminate\Auth\Notifications\VerifyEmail;
+use App\Notifications\Auth\QueuedVerifyEmail;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 
@@ -46,7 +46,7 @@ it('changes the email with the current password and asks for re-verification', f
 
     expect($u->fresh()->email)->toBe('baru@example.test')
         ->and($u->fresh()->email_verified_at)->toBeNull();
-    Notification::assertSentTo($u, VerifyEmail::class);
+    Notification::assertSentTo($u, QueuedVerifyEmail::class);
 });
 
 it('keeps verification when the email is unchanged', function () {

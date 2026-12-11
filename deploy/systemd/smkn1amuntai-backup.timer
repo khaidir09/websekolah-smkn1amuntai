@@ -1,0 +1,15 @@
+# Timer systemd untuk pencadangan harian pukul 02:00 WITA (Asia/Makassar).
+# Salin ke /etc/systemd/system/smkn1amuntai-backup.timer lalu jalankan:
+#   sudo systemctl daemon-reload && sudo systemctl enable --now smkn1amuntai-backup.timer
+
+[Unit]
+Description=Jadwal Harian Pencadangan SMKN 1 Amuntai (02:00 WITA)
+
+[Timer]
+OnCalendar=*-*-* 02:00:00 Asia/Makassar
+RandomizedDelaySec=120
+Persistent=true
+Unit=smkn1amuntai-backup.service
+
+[Install]
+WantedBy=timers.target

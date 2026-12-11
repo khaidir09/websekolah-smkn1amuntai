@@ -16,6 +16,7 @@ class VideoCategory extends Model
 
     protected $fillable = ['name'];
 
+    /** @return HasMany<VideoItem, $this> */
     public function videos(): HasMany
     {
         return $this->hasMany(VideoItem::class, 'video_categories_id');

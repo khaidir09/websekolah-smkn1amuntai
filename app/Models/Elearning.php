@@ -15,16 +15,19 @@ class Elearning extends Model
 
     protected array $fileColumns = ['document'];
 
+    /** @return BelongsTo<Course, $this> */
     public function course(): BelongsTo
     {
         return $this->belongsTo(Course::class, 'courses_id');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'users_id');
     }
 
+    /** @return BelongsTo<Competency, $this> */
     public function competency(): BelongsTo
     {
         return $this->belongsTo(Competency::class, 'competencies_id');

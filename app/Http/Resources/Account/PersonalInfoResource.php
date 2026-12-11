@@ -10,6 +10,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * Informasi pribadi siswa, hanya baca. Data akan disinkron dari sistem data sekolah, jadi tidak ada endpoint ubah.
  *
  * @mixin User
+ *
+ * @property User $resource
  */
 class PersonalInfoResource extends JsonResource
 {
@@ -24,7 +26,7 @@ class PersonalInfoResource extends JsonResource
                 'gender' => $this->genders,
                 'religion' => $this->religion,
                 'birth_place' => $this->birth_place,
-                'birth_date' => $this->birth_date?->toDateString(),
+                'birth_date' => $this->resource->birth_date?->toDateString(),
                 'phone_number' => $this->phone_number,
                 'kip_owner' => $this->kip_owner,
             ],

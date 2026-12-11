@@ -37,7 +37,7 @@ class HomeController
                 'slug' => Str::slug($c->name),
                 'muatan' => PublicHtml::clean($c->muatan),
                 'prospek' => PublicHtml::clean($c->prospek),
-                'cover_photo_url' => PublicFile::url($c->cover_photo),
+                'cover_photo_url' => PublicFile::url($c->getAttribute('cover_photo')),
             ]);
 
         $students = TotalStudent::query()->orderBy('id')->first();

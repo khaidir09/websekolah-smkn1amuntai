@@ -18,6 +18,8 @@ use UnitEnum;
 /**
  * Halaman edit untuk tabel konten tunggal (sambutan, visi misi, statistik siswa, tata tertib).
  * Yang diedit adalah baris dengan id terkecil; kalau tabel kosong, baris baru dibuat saat disimpan.
+ *
+ * @property-read Schema $form
  */
 abstract class SingletonSettingsPage extends Page
 {

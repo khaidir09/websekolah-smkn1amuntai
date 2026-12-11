@@ -24,6 +24,7 @@ class Facility extends Model
         ];
     }
 
+    /** @return HasMany<FacilityGallery, $this> */
     public function galleries(): HasMany
     {
         return $this->hasMany(FacilityGallery::class, 'facilities_id');

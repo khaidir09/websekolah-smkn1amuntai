@@ -1,0 +1,52 @@
+# Unit systemd untuk Laravel Queue Worker (koneksi database) SMKN 1 Amuntai.
+# Salin berkas ini ke /etc/systemd/system/smkn1amuntai-queue.service lalu jalankan:
+#   sudo systemctl daemon-reload && sudo systemctl enable --now smkn1amuntai-queue.service
+
+[Unit]
+Description=SMKN 1 Amuntai — Laravel Queue Worker
+Documentation=file:///var/www/smkn1amuntai/current/docs/deploy/README.md
+After=network-online.target mariadb.service
+Wants=network-online.target mariadb.service
+
+[Service]
+Type=simple
+User=smkn1
+Group=smkn1
+WorkingDirectory=/var/www/smkn1amuntai/current
+
+# --max-time=3600 memaksa worker keluar secara teratur tiap jam agar systemd
+# menyalakannya kembali dengan memori bersih dan kode terbaru.
+ExecStart=/usr/bin/php /var/www/smkn1amuntai/current/artisan queue:work --sleep=3 --tries=3 --max-time=3600
+
+Restart=always
+RestartSec=5
+TimeoutStopSec=60
+KillSignal=SIGTERM
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=smkn1amuntai-queue
+
+MemoryMax=256M
+
+# Pengamanan proses (hardening)
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+AmbientCapabilities=
+ReadWritePaths=/var/www/smkn1amuntai/shared/storage
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target

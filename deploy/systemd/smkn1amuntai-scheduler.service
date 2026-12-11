@@ -1,0 +1,41 @@
+# Unit systemd oneshot untuk Laravel Scheduler (`php artisan schedule:run`).
+# Dipicu setiap menit oleh smkn1amuntai-scheduler.timer.
+# Salin bersama .timer ke /etc/systemd/system/ lalu aktifkan timernya:
+#   sudo systemctl daemon-reload && sudo systemctl enable --now smkn1amuntai-scheduler.timer
+
+[Unit]
+Description=SMKN 1 Amuntai — Laravel Scheduler
+Documentation=file:///var/www/smkn1amuntai/current/docs/deploy/README.md
+After=network-online.target mariadb.service
+Wants=mariadb.service
+
+[Service]
+Type=oneshot
+User=smkn1
+Group=smkn1
+WorkingDirectory=/var/www/smkn1amuntai/current
+
+ExecStart=/usr/bin/php /var/www/smkn1amuntai/current/artisan schedule:run --no-interaction
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=smkn1amuntai-scheduler
+
+# Pengamanan proses (hardening)
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+AmbientCapabilities=
+ReadWritePaths=/var/www/smkn1amuntai/shared/storage
+UMask=0027

@@ -15,6 +15,7 @@ class CompetencyGallery extends Model
 
     protected array $fileColumns = ['photos'];
 
+    /** @return BelongsTo<Competency, $this> */
     public function competency(): BelongsTo
     {
         return $this->belongsTo(Competency::class, 'competencies_id');

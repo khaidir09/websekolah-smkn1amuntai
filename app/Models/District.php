@@ -14,6 +14,7 @@ class District extends Model
 
     protected $keyType = 'string';
 
+    /** @return BelongsTo<Regency, $this> */
     public function regency(): BelongsTo
     {
         return $this->belongsTo(Regency::class, 'regency_id');

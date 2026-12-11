@@ -24,11 +24,13 @@ class Competency extends Model
         ];
     }
 
+    /** @return HasMany<CompetencyGallery, $this> */
     public function galleries(): HasMany
     {
         return $this->hasMany(CompetencyGallery::class, 'competencies_id');
     }
 
+    /** @return HasMany<User, $this> */
     public function teachers(): HasMany
     {
         return $this->hasMany(User::class, 'competencies_id');

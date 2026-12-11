@@ -7,9 +7,9 @@ use App\Filament\Admin\Resources\Users\Pages\ListUsers;
 use App\Filament\Admin\Resources\Users\UserResource;
 use App\Models\ClassRoom;
 use App\Models\User;
+use App\Notifications\Auth\QueuedResetPassword;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
-use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Support\Facades\Notification;
 
 use function Pest\Livewire\livewire;
@@ -97,7 +97,7 @@ it('sends an activation link', function () {
 
     livewire(ListUsers::class)->callAction(TestAction::make('sendActivationLink')->table($user));
 
-    Notification::assertSentTo($user, ResetPassword::class);
+    Notification::assertSentTo($user, QueuedResetPassword::class);
 });
 
 it('filters by role', function () {
