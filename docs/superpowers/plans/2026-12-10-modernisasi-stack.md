@@ -63,7 +63,7 @@ Selama Fase 1–5, aplikasi Blade lama tetap melayani pengguna. Peralihan dilaku
 |---|---|---|
 | **0** | Lingkungan test, baseline skema, hotfix keamanan di Laravel 8 | Task 1–6 di bawah; semua test hijau; bisa di-deploy ke produksi lama |
 | 1 ✅ | Backend Laravel 13 dari skeleton baru: porting model, migrasi, dan seeder; hapus `laravel/ui`, `breeze`, `doctrine/dbal`, `fideloper/proxy`, `fruitcake/laravel-cors`, `facade/ignition`, `fzaninotto/faker`, `yajra/datatables`; Sentry 4; perbaiki FK wilayah di `User` (`origin_provinces_id` dkk.); pasang Sanctum dan Scramble | `composer audit` bersih; test Fase 0 yang masih relevan (factory, slug, upload) hijau; `/docs/api` terbuka |
-| 2 | Auth & peran: Fortify headless (login, reset password sebagai aktivasi akun, verifikasi email sebagai endpoint JSON; tanpa registrasi mandiri, keputusan 2026-12-11), cookie SPA Sanctum, spatie/laravel-permission dengan peran `admin`, `osis`, `guru`, `wali_kelas`, `tas`, `siswa`, command `roles:migrate-legacy` dari `is_admin`/`status`, Policies untuk tiap model | Jumlah akun per peran di salinan DB produksi = distribusi lama; `AuthorizationMatrixTest` hijau; akun lama bisa login lewat `POST /login` dengan password lama |
+| 2 ✅ | Auth & peran: Fortify headless (login, reset password sebagai aktivasi akun, verifikasi email sebagai endpoint JSON; tanpa registrasi mandiri, keputusan 2026-12-11), cookie SPA Sanctum, spatie/laravel-permission dengan peran `admin`, `osis`, `guru`, `wali_kelas`, `tas`, `siswa`, command `roles:migrate-legacy` dari `is_admin`/`status`, Policies untuk tiap model | Jumlah akun per peran di salinan DB produksi = distribusi lama; `AuthorizationMatrixTest` hijau; akun lama bisa login lewat `POST /login` dengan password lama |
 | 3 | Panel Filament `/admin` (semua Resource + Settings page untuk konten tunggal; OSIS hanya Berita & Informasi) dan `/guru` (e-learning milik sendiri, siswa kelas binaan); RichEditor + purifier; upload dengan validasi MIME/ukuran; hook `saved`/`deleted` memanggil `ContentChanged` event | Test Filament CRUD + otorisasi per peran; skenario Task 3–5 Fase 0 lulus di panel baru |
 | 4 | API publik read-only `/api/v1`: `home`, `news`, `informations`, `agendas`, `achievements`, `competencies`, `facilities`, `videos`, `teachers`, `staff`, `pages/{sambutan,sejarah,visi-misi,tata-tertib,lambang,kalender,struktur,akreditasi}`, `regions/*`; `POST /api/v1/suggestions` dengan rate limit + Turnstile; query `HomeController` diganti `latest()->limit()` + satu query agregat ber-cache | Contract test per endpoint (struktur JSON + 404 untuk ID/slug salah); `home` ≤ 8 query; spesifikasi OpenAPI dari Scramble di-commit |
 | 5 | `frontend/` Nuxt 4 portal publik: semua URL publik lama di-port 1:1, `useSeoMeta` per halaman (title, description, OG image, canonical), JSON-LD `EducationalOrganization`/`NewsArticle`, sitemap, `routeRules` SWR 60 detik + endpoint `/api/_purge` yang dipanggil listener `ContentChanged` | Playwright: setiap URL di daftar lama → 200 dan `<title>` sesuai konten; Lighthouse SEO ≥ 95; preview WhatsApp/Facebook menampilkan judul dan gambar berita; konten baru tampil ≤ 60 detik setelah disimpan di Filament |
@@ -184,9 +184,25 @@ Enam controller (`{Guru,Siswa,TAS}/DashboardAkunSayaController@update`, `{Guru,S
 
 ---
 
-## Status Fase 2 (direncanakan 2026-12-11)
+## Status Fase 2 (selesai 2026-12-11)
 
 Rincian ada di `2026-12-11-fase-2-auth-peran.md`, branch `feat/fase-2-auth`. Keputusan pengguna: login tetap lokal, registrasi mandiri dihapus, sinkronisasi API sistem lain dikerjakan terpisah.
+
+Langkah peralihan di produksi (Fase 7):
+1. Jalankan migrasi `2026_12_12_100000_create_permission_tables` dengan `--path`.
+2. Jalankan `php artisan roles:migrate-legacy --dry-run`, lalu bandingkan hasilnya dengan tabel distribusi di rencana Fase 2 (`admin` 4, `guru` 67, `tas` 19, `osis` 1, `siswa` 1, tanpa peran 1).
+3. Kalau cocok, jalankan tanpa `--dry-run`.
+
+Query produksi yang masih ditunggu (wajib sebelum peralihan):
+- `SELECT LEFT(password,4), COUNT(*) FROM users GROUP BY 1;` untuk memastikan semua bentuk hash password tertangani.
+- `SELECT COUNT(*) FROM users WHERE status='Guru' AND class_rooms_id IS NOT NULL;` dan `SELECT COUNT(*) FROM class_rooms WHERE users_id IS NOT NULL;`. Kalau angkanya berbeda, pengguna memutuskan mana yang jadi sumber kebenaran wali kelas.
+
+Catatan untuk fase berikutnya:
+- Fase 6: frontend Nuxt harus menyediakan route `/reset-password` dan `/verifikasi-email` (URL di email mengarah ke sana lewat `FRONTEND_URL`). Middleware `verified` lama (area siswa, e-learning, download) harus diputuskan ulang, karena siswa kini mengaktifkan akun lewat reset password.
+- Pekerjaan sinkronisasi data siswa/pegawai: isi `status` dan `class_rooms_id` dengan `forceFill` (bukan mass assignment), lalu tambahkan peran dasar lewat `LegacyRoleMapper::rolesFor`.
+- Route Fortify `password.confirm` aktif tetapi tidak dipakai; nonaktifkan atau pakai.
+- Reset password hanya merotasi `remember_token`, sesi aktif lain tidak dihancurkan. Pertimbangkan `AuthenticateSession` di Fase 7.
+- Pertimbangkan mengantrekan email reset di Fase 7 (selisih waktu respons email terdaftar dan tidak terdaftar).
 
 ## Status Fase 1 (selesai 2026-12-11)
 
