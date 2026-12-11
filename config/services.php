@@ -14,6 +14,13 @@ return [
     |
     */
 
+    // Portal Nuxt: Laravel memanggil POST purge_url (header X-Purge-Token) saat konten publik berubah.
+    // Kosong = purge dimatikan; halaman tetap diperbarui oleh SWR 60 detik.
+    'frontend' => [
+        'purge_url' => env('FRONTEND_PURGE_URL'),
+        'purge_token' => env('FRONTEND_PURGE_TOKEN'),
+    ],
+
     'turnstile' => [
         'site_key' => env('TURNSTILE_SITE_KEY'),
         'secret' => env('TURNSTILE_SECRET_KEY'),
