@@ -2,14 +2,14 @@
 
 namespace App\Models;
 
-use App\Models\Concerns\DispatchesContentChanged;
-use App\Models\Concerns\CleansUpFiles;
 use App\Casts\PurifiedHtml;
+use App\Models\Concerns\CleansUpFiles;
+use App\Models\Concerns\DispatchesContentChanged;
 use Illuminate\Database\Eloquent\Model;
 
 class Speech extends Model
 {
-    use DispatchesContentChanged, CleansUpFiles;
+    use CleansUpFiles, DispatchesContentChanged;
 
     protected $fillable = ['sambutan', 'photo'];
 

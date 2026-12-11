@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\RefreshDatabaseState;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
@@ -20,5 +21,5 @@ pest()->extend(TestCase::class)->in('Migrations')
     ->beforeEach(fn () => test()->artisan('migrate:fresh'))
     ->afterEach(function () {
         test()->artisan('migrate:fresh');
-        Illuminate\Foundation\Testing\RefreshDatabaseState::$migrated = false;
+        RefreshDatabaseState::$migrated = false;
     });

@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class VideoCategory extends Model
 {
-    use HasSlug, SoftDeletes, DispatchesContentChanged;
+    use DispatchesContentChanged, HasSlug, SoftDeletes;
 
     protected string $slugFrom = 'name';
 

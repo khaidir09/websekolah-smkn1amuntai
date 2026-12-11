@@ -1,5 +1,8 @@
 <?php
 
+use App\Auth\LegacyRoleMapper;
+use App\Enums\Role;
+use App\Models\ClassRoom;
 use App\Models\User;
 use Filament\Auth\Pages\Login;
 use Filament\Facades\Filament;
@@ -26,7 +29,7 @@ it('grants panel access per role', function (string $state, int $admin, int $gur
 ]);
 
 it('lets a wali kelas into the guru panel', function () {
-    $kelas = \App\Models\ClassRoom::factory()->create();
+    $kelas = ClassRoom::factory()->create();
     $this->actingAs(User::factory()->waliKelas($kelas->id)->create())->get('/guru')->assertOk();
 });
 
@@ -37,8 +40,8 @@ function panelLegacyUser(string $hash, string $status = 'Guru'): User
         'status' => $status, 'is_admin' => 0, 'created_at' => now(), 'updated_at' => now(),
     ]);
     $user = User::findOrFail($id);
-    \App\Enums\Role::ensureExist();
-    $user->syncRoles(\App\Auth\LegacyRoleMapper::rolesFor($user));
+    Role::ensureExist();
+    $user->syncRoles(LegacyRoleMapper::rolesFor($user));
 
     return $user;
 }

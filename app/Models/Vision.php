@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
-use App\Models\Concerns\DispatchesContentChanged;
 use App\Casts\PurifiedHtml;
+use App\Models\Concerns\DispatchesContentChanged;
 use Illuminate\Database\Eloquent\Model;
 
 class Vision extends Model

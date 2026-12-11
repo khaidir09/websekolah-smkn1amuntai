@@ -1,6 +1,6 @@
 # Fase 3 — Panel Filament `/admin` dan `/guru` — Rencana Implementasi
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Semua fitur dashboard admin, OSIS, dan guru di aplikasi lama (`master`, `app/Http/Controllers/{Admin,Guru}`) tersedia di panel Filament 5 di atas backend Laravel 13. Otorisasi memakai Policy dari Fase 2. Upload tervalidasi, HTML dari RichEditor disanitasi, dan setiap perubahan konten publik memicu event `ContentChanged`.
 
@@ -38,15 +38,15 @@
 ---
 
 ### Task 1: Fondasi panel, akses per peran, dan login hash lama
-- [ ] `LegacyAwareUserProvider` + driver `legacy-eloquent` di `config/auth.php`.
-- [ ] Panel `admin` dan `guru`; `User implements FilamentUser` (`canAccessPanel`). Locale `id`, warna, brand "SMKN 1 Amuntai".
-- [ ] Test: tamu diarahkan ke `/admin/login`; siswa/TAS 403 di kedua panel; OSIS boleh `/admin`; guru boleh `/guru` tetapi tidak `/admin`; login `$2a$` dan md5.
+- [x] `LegacyAwareUserProvider` + driver `legacy-eloquent` di `config/auth.php`.
+- [x] Panel `admin` dan `guru`; `User implements FilamentUser` (`canAccessPanel`). Locale `id`, warna, brand "SMKN 1 Amuntai".
+- [x] Test: tamu diarahkan ke `/admin/login`; siswa/TAS 403 di kedua panel; OSIS boleh `/admin`; guru boleh `/guru` tetapi tidak `/admin`; login `$2a$` dan md5.
 
 ### Task 2: Infrastruktur konten
-- [ ] Cast `App\Casts\PurifiedHtml` + `config/purifier.php` (izinkan heading, list, tabel, link http/https, gambar).
-- [ ] Event `ContentChanged(string $type, int $id, string $action)` + trait `DispatchesContentChanged`.
-- [ ] Trait `CleansUpFiles` (`$fileColumns`): hapus file lama saat diganti dan saat record dihapus.
-- [ ] Hapus `photo` dari `$fillable` `Competency`. Set `serve => false` pada disk `local`.
+- [x] Cast `App\Casts\PurifiedHtml` + `config/purifier.php` (izinkan heading, list, tabel, link http/https, gambar).
+- [x] Event `ContentChanged(string $type, int $id, string $action)` + trait `DispatchesContentChanged`.
+- [x] Trait `CleansUpFiles` (`$fileColumns`): hapus file lama saat diganti dan saat record dihapus.
+- [x] Hapus `photo` dari `$fillable` `Competency`. Set `serve => false` pada disk `local`.
 
 ### Task 3: Resource editorial (Berita, Informasi) — admin + OSIS
 ### Task 4: Resource konten admin
@@ -58,3 +58,5 @@ Daftar dengan filter peran; buat akun minimal (nama, email, peran, kelas); ubah 
 ### Task 7: Panel guru
 E-learning milik sendiri (`users_id` dari sesi) dan Siswa Kelas (read-only, wali kelas). Admin melihat semua e-learning di panel admin.
 ### Task 8: Dashboard, `composer audit`, Pint, catat status di rencana induk
+
+Selesai 2026-12-11: 223 test lolos. Port test Fase 0: `GalleryTest` → `ContentResourcesTest`, `GuruScopeTest` → `GuruPanelTest`, `ReviewFixesTest` → `EditorialResourceTest` + `GuruPanelTest` (foto profil). Status dan tindak lanjut ada di rencana induk, bagian "Status Fase 3".

@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
-use App\Models\Concerns\DispatchesContentChanged;
 use App\Casts\PurifiedHtml;
+use App\Models\Concerns\DispatchesContentChanged;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Competency extends Model
 {
-    use HasFactory, SoftDeletes, DispatchesContentChanged;
+    use DispatchesContentChanged, HasFactory, SoftDeletes;
 
     protected $fillable = ['name', 'description', 'muatan', 'prospek'];
 

@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
-use App\Models\Concerns\DispatchesContentChanged;
 use App\Casts\PurifiedHtml;
+use App\Models\Concerns\DispatchesContentChanged;
 use App\Models\Concerns\HasSlug;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Facility extends Model
 {
-    use HasSlug, SoftDeletes, DispatchesContentChanged;
+    use DispatchesContentChanged, HasSlug, SoftDeletes;
 
     protected string $slugFrom = 'name';
 

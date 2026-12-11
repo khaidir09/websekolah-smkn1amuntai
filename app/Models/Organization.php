@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Organization extends Model
 {
-    use SoftDeletes, DispatchesContentChanged;
+    use DispatchesContentChanged, SoftDeletes;
 
     protected $fillable = ['jabatan', 'users_id'];
 

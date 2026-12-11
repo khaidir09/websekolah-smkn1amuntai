@@ -53,3 +53,27 @@ it('reports errors in Indonesian', function () {
 
     expect($v->errors()->first('f'))->toContain('gambar');
 });
+
+/** Membuat file OOXML minimal dengan urutan entri seperti Word/Excel/LibreOffice ([Content_Types].xml lebih dulu). */
+function ooxmlFile(string $name, string $mainDir): UploadedFile
+{
+    $path = tempnam(sys_get_temp_dir(), 'ooxml');
+    $zip = new ZipArchive;
+    $zip->open($path, ZipArchive::OVERWRITE);
+    $zip->addFromString('[Content_Types].xml', '<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"/>');
+    $zip->addFromString('_rels/.rels', '<?xml version="1.0"?><Relationships/>');
+    $zip->addFromString("{$mainDir}/document.xml", '<?xml version="1.0"?><x/>');
+    $zip->close();
+
+    return new UploadedFile($path, $name, null, null, true);
+}
+
+it('accepts office open xml documents', function (string $name, string $dir) {
+    $v = validator(['f' => ooxmlFile($name, $dir)], ['f' => UploadRules::document()]);
+
+    expect($v->passes())->toBeTrue(implode(' ', $v->errors()->all()));
+})->with([
+    'docx' => ['materi.docx', 'word'],
+    'xlsx' => ['nilai.xlsx', 'xl'],
+    'pptx' => ['slide.pptx', 'ppt'],
+]);

@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Agenda extends Model
 {
-    use SoftDeletes, DispatchesContentChanged;
+    use DispatchesContentChanged, SoftDeletes;
 
     protected $fillable = ['name', 'date', 'time', 'location'];
 }

@@ -2,8 +2,8 @@
 
 namespace App\Filament\Admin\Resources\Downloads;
 
-use App\Filament\Admin\Resources\Downloads\Pages\ManageDownloads;
 use App\Enums\Role;
+use App\Filament\Admin\Resources\Downloads\Pages\ManageDownloads;
 use App\Filament\Forms\Uploads;
 use App\Models\Download;
 use BackedEnum;

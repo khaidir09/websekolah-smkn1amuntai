@@ -2,10 +2,10 @@
 
 namespace App\Filament\Admin\Resources\Elearnings;
 
+use App\Enums\Role;
 use App\Filament\Admin\Resources\Elearnings\Pages\CreateElearning;
 use App\Filament\Admin\Resources\Elearnings\Pages\EditElearning;
 use App\Filament\Admin\Resources\Elearnings\Pages\ListElearnings;
-use App\Enums\Role;
 use App\Filament\Forms\Uploads;
 use App\Models\Elearning;
 use BackedEnum;

@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Elearning extends Model
 {
-    use SoftDeletes, CleansUpFiles;
+    use CleansUpFiles, SoftDeletes;
 
     protected $fillable = ['judul_materi', 'courses_id', 'class', 'competencies_id', 'users_id', 'document'];
 

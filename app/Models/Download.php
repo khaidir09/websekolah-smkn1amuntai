@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Download extends Model
 {
-    use SoftDeletes, CleansUpFiles;
+    use CleansUpFiles, SoftDeletes;
 
     protected $fillable = ['name', 'document'];
 

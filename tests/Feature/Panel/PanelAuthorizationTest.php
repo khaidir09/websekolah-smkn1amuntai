@@ -1,5 +1,6 @@
 <?php
 
+use App\Filament\Admin\Widgets\SchoolStats;
 use App\Models\User;
 use Filament\Facades\Filament;
 
@@ -37,4 +38,17 @@ it('hides admin-only menus from osis navigation', function () {
     $this->get('/admin')->assertOk()
         ->assertSee('Berita')->assertSee('Informasi')
         ->assertDontSee('Prestasi')->assertDontSee('Unduhan')->assertDontSee('Materi E-learning');
+});
+
+it('shows school statistics to admin only', function () {
+    User::factory()->count(2)->guru()->create();
+
+    $this->actingAs(User::factory()->admin()->create());
+    \Pest\Livewire\livewire(SchoolStats::class)->assertOk()->assertSee('Guru');
+    expect(SchoolStats::canView())->toBeTrue();
+});
+
+it('hides school statistics from osis', function () {
+    $this->actingAs(User::factory()->osis()->create());
+    expect(SchoolStats::canView())->toBeFalse();
 });
