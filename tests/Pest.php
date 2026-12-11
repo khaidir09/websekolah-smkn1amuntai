@@ -13,3 +13,12 @@ function seedHsuRegion(): void
     DB::table('regencies')->insert(['id' => '6308', 'province_id' => '63', 'name' => 'KABUPATEN HULU SUNGAI UTARA']);
     DB::table('districts')->insert(['id' => '6308010', 'regency_id' => '6308', 'name' => 'DANAU PANGGANG']);
 }
+
+// Test migrasi menjalankan DDL (auto-commit di MariaDB), jadi tidak bisa dibungkus transaksi RefreshDatabase.
+// Setiap test membangun ulang DB sebelum dan sesudahnya.
+pest()->extend(TestCase::class)->in('Migrations')
+    ->beforeEach(fn () => test()->artisan('migrate:fresh'))
+    ->afterEach(function () {
+        test()->artisan('migrate:fresh');
+        Illuminate\Foundation\Testing\RefreshDatabaseState::$migrated = false;
+    });
