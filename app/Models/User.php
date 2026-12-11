@@ -2,7 +2,10 @@
 
 namespace App\Models;
 
+use App\Enums\Role;
 use Database\Factories\UserFactory;
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Panel;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -16,7 +19,7 @@ use Spatie\Permission\Traits\HasRoles;
  * `status` dan `class_rooms_id` tidak mass-assignable.
  * Kolom wilayah (`*_provinces_id` dkk.) bertipe int, sedangkan kode wilayah bertipe char.
  */
-class User extends Authenticatable implements MustVerifyEmail
+class User extends Authenticatable implements FilamentUser, MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, HasRoles, Notifiable, SoftDeletes;
@@ -44,6 +47,16 @@ class User extends Authenticatable implements MustVerifyEmail
             'father_birth_date' => 'date',
             'mother_birth_date' => 'date',
         ];
+    }
+
+    /** Panel `admin`: admin dan OSIS. Panel `guru`: guru (termasuk wali kelas). */
+    public function canAccessPanel(Panel $panel): bool
+    {
+        return match ($panel->getId()) {
+            'admin' => $this->hasAnyRole([Role::Admin, Role::Osis]),
+            'guru' => $this->hasRole(Role::Guru),
+            default => false,
+        };
     }
 
     public function competency(): BelongsTo
