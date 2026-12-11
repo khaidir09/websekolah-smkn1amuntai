@@ -70,7 +70,22 @@ it('throttles after five failed attempts', function () {
     foreach (range(1, 5) as $_) {
         $this->postJson('/api/v1/auth/login', ['email' => $u->email, 'password' => 'salah'])->assertStatus(422);
     }
+    $this->postJson('/api/v1/auth/login', ['email' => $u->email, 'password' => 'salah'])
+        ->assertStatus(429)
+        ->assertJsonPath('message', fn ($m) => str_contains($m, 'Terlalu banyak percobaan'));
+});
+
+it('shares the throttle bucket between accented email variants', function () {
+    $u = User::factory()->create(['email' => 'admin@x.test', 'password' => 'rahasia123']);
+    foreach (range(1, 5) as $_) {
+        $this->postJson('/api/v1/auth/login', ['email' => $u->email, 'password' => 'salah'])->assertStatus(422);
+    }
     $this->postJson('/api/v1/auth/login', ['email' => $u->email, 'password' => 'salah'])->assertStatus(429);
+    $this->postJson('/api/v1/auth/login', ['email' => 'ádmin@x.test', 'password' => 'rahasia123'])->assertStatus(429);
+});
+
+it('rejects an array email with 422, not 500', function () {
+    $this->postJson('/api/v1/auth/login', ['email' => ['x'], 'password' => 'salah'])->assertStatus(422);
 });
 
 it('logs out', function () {

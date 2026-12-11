@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Fortify\Fortify;
+use Laravel\Fortify\LoginRateLimiter;
 
 class FortifyServiceProvider extends ServiceProvider
 {
@@ -19,7 +20,10 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::updateUserPasswordsUsing(UpdateUserPassword::class);
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
 
+        // Kunci bawaan Fortify mentransliterasi email, sehingga varian beraksen (collation unicode_ci) berbagi bucket.
         RateLimiter::for('login', fn (Request $request) => Limit::perMinute(5)
-            ->by(strtolower((string) $request->input('email')).'|'.$request->ip()));
+            ->by(app(LoginRateLimiter::class)->throttleKeyFor($request))
+            ->response(fn ($request, array $headers) => response()->json(
+                ['message' => __('auth.throttle', ['seconds' => $headers['Retry-After'] ?? 60])], 429, $headers)));
     }
 }

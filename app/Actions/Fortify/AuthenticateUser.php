@@ -16,7 +16,14 @@ class AuthenticateUser
         $user = User::where('email', $request->input('email'))->first();
         $password = (string) $request->input('password');
 
-        if (! $user || $password === '') {
+        if (! $user) {
+            // Hash tiruan agar waktu respons tidak membocorkan email yang terdaftar.
+            Hash::check($password, '$2y$12$'.str_repeat('a', 53));
+
+            return null;
+        }
+
+        if ($password === '') {
             return null;
         }
 
