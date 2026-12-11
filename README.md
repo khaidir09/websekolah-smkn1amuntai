@@ -22,8 +22,30 @@ Skema berasal dari dump produksi di `database/schema/mariadb-schema.dump`, bukan
 
 - `2026_12_11_000000_repoint_user_foreign_keys_to_users` mengalihkan FK dari `backupusers` ke `users`.
 - `2026_12_12_000000_create_framework_tables` membuat `sessions`, `cache`, `cache_locks`, `jobs`, dan `job_batches` jika belum ada.
+- `2026_12_12_100000_create_permission_tables` membuat tabel peran spatie jika belum ada.
 
-Di produksi, jalankan kedua migrasi itu dengan `--path`, karena isi tabel `migrations` di produksi belum diperiksa.
+Di produksi, jalankan ketiga migrasi itu dengan `--path`, karena isi tabel `migrations` di produksi belum diperiksa.
+
+## Auth dan peran
+
+Login memakai cookie SPA Sanctum (bukan token). Ambil `GET /sanctum/csrf-cookie` dulu, lalu kirim header `X-XSRF-TOKEN`. Tidak ada registrasi mandiri; siswa mengaktifkan akun lewat lupa password.
+
+| Endpoint | Fungsi |
+|---|---|
+| `POST /api/v1/auth/login`, `POST /api/v1/auth/logout` | masuk dan keluar |
+| `POST /api/v1/auth/forgot-password`, `POST /api/v1/auth/reset-password` | lupa password, sekaligus aktivasi akun |
+| `POST /api/v1/auth/email/verification-notification`, `GET /api/v1/auth/email/verify/{id}/{hash}` | verifikasi email |
+| `PUT /api/v1/auth/user/password` | ganti password |
+| `GET /api/v1/me` | profil dan peran pengguna yang sedang login |
+
+Peran: `admin`, `osis`, `guru`, `wali_kelas`, `tas`, `siswa` (spatie/laravel-permission). Kolom lama `is_admin`/`status` hanya dibaca `App\Auth\LegacyRoleMapper`. Untuk menurunkan peran dari kolom itu (aditif dan idempoten):
+
+```bash
+php artisan roles:migrate-legacy --dry-run   # lihat hasil tanpa menyimpan
+php artisan roles:migrate-legacy
+```
+
+Env `FRONTEND_URL` (default `https://www.smkn1amuntai.sch.id`) menentukan tujuan tautan reset password dan verifikasi email di frontend.
 
 ## Setup dev lokal
 

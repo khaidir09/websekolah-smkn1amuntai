@@ -1,5 +1,8 @@
 <?php
 
+use App\Enums\Role;
+use App\Models\User;
+
 it('serves the v1 index', function () {
     $this->getJson('/api/v1')->assertOk()
         ->assertExactJson(['name' => 'SMKN 1 Amuntai', 'version' => 'v1']);
@@ -44,4 +47,19 @@ it('never reflects a foreign origin', function () {
     $response = $this->withHeaders(['Origin' => 'https://evil.example'])->get('/api/v1');
 
     expect($response->headers->get('Access-Control-Allow-Origin'))->not->toBe('https://evil.example');
+});
+
+it('shows api docs in production only to users with the admin role', function () {
+    app()->detectEnvironment(fn () => 'production');
+
+    $this->actingAs(User::factory()->create()->assignRole(Role::Admin))->get('/docs/api')->assertOk();
+});
+
+it('denies api docs in production to legacy is_admin without role', function () {
+    app()->detectEnvironment(fn () => 'production');
+    $user = User::factory()->create();
+    $user->roles()->detach();
+    $user->forceFill(['is_admin' => true])->save();
+
+    $this->actingAs($user)->get('/docs/api')->assertForbidden();
 });

@@ -54,6 +54,9 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    // Alamat frontend (Nuxt); dipakai untuk tautan di email dan redirect Fortify.
+    'frontend_url' => env('FRONTEND_URL', 'https://www.smkn1amuntai.sch.id'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone

@@ -9,7 +9,7 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        $this->call(RegionSeeder::class);
+        $this->call([RoleSeeder::class, RegionSeeder::class]);
 
         if (app()->isLocal()) {
             $this->seedDemoAccounts();

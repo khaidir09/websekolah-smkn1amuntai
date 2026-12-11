@@ -2,6 +2,8 @@
 
 namespace Database\Factories;
 
+use App\Auth\LegacyRoleMapper;
+use App\Enums\Role;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
@@ -22,6 +24,20 @@ class UserFactory extends Factory
             'status' => 'Siswa',
             'is_admin' => false,
         ];
+    }
+
+    /** Setiap user pabrik langsung mendapat peran hasil pemetaan legacy. */
+    public function configure(): static
+    {
+        return $this->afterCreating(function (User $user) {
+            Role::ensureExist();
+            $user->syncRoles(LegacyRoleMapper::rolesFor($user));
+        });
+    }
+
+    public function waliKelas(int $classRoomId): static
+    {
+        return $this->guru($classRoomId);
     }
 
     public function admin(): static
