@@ -65,7 +65,7 @@ Selama Fase 1–5, aplikasi Blade lama tetap melayani pengguna. Peralihan dilaku
 | 1 ✅ | Backend Laravel 13 dari skeleton baru: porting model, migrasi, dan seeder; hapus `laravel/ui`, `breeze`, `doctrine/dbal`, `fideloper/proxy`, `fruitcake/laravel-cors`, `facade/ignition`, `fzaninotto/faker`, `yajra/datatables`; Sentry 4; perbaiki FK wilayah di `User` (`origin_provinces_id` dkk.); pasang Sanctum dan Scramble | `composer audit` bersih; test Fase 0 yang masih relevan (factory, slug, upload) hijau; `/docs/api` terbuka |
 | 2 ✅ | Auth & peran: Fortify headless (login, reset password sebagai aktivasi akun, verifikasi email sebagai endpoint JSON; tanpa registrasi mandiri, keputusan 2026-12-11), cookie SPA Sanctum, spatie/laravel-permission dengan peran `admin`, `osis`, `guru`, `wali_kelas`, `tas`, `siswa`, command `roles:migrate-legacy` dari `is_admin`/`status`, Policies untuk tiap model | Jumlah akun per peran di salinan DB produksi = distribusi lama; `AuthorizationMatrixTest` hijau; akun lama bisa login lewat `POST /api/v1/auth/login` dengan password lama |
 | 3 ✅ | Panel Filament `/admin` (semua Resource + Settings page untuk konten tunggal; OSIS hanya Berita & Informasi) dan `/guru` (e-learning milik sendiri, siswa kelas binaan); RichEditor + purifier; upload dengan validasi MIME/ukuran; hook `saved`/`deleted` memanggil `ContentChanged` event | Test Filament CRUD + otorisasi per peran; skenario Task 3–5 Fase 0 lulus di panel baru |
-| 4 | API publik read-only `/api/v1`: `home`, `news`, `informations`, `agendas`, `achievements`, `competencies`, `facilities`, `videos`, `teachers`, `staff`, `pages/{sambutan,sejarah,visi-misi,tata-tertib,lambang,kalender,struktur,akreditasi}`, `regions/*`; `POST /api/v1/suggestions` dengan rate limit + Turnstile; query `HomeController` diganti `latest()->limit()` + satu query agregat ber-cache | Contract test per endpoint (struktur JSON + 404 untuk ID/slug salah); `home` ≤ 8 query; spesifikasi OpenAPI dari Scramble di-commit |
+| 4 ✅ | API publik read-only `/api/v1`: `home`, `news`, `informations`, `agendas`, `achievements`, `competencies`, `facilities`, `videos`, `teachers`, `staff`, `pages/{sambutan,sejarah,visi-misi,tata-tertib,lambang,kalender,struktur,akreditasi}`, `regions/*`; `POST /api/v1/suggestions` dengan rate limit + Turnstile; query `HomeController` diganti `latest()->limit()` + satu query agregat ber-cache | Contract test per endpoint (struktur JSON + 404 untuk ID/slug salah); `home` ≤ 8 query; spesifikasi OpenAPI dari Scramble di-commit |
 | 5 | `frontend/` Nuxt 4 portal publik: semua URL publik lama di-port 1:1, `useSeoMeta` per halaman (title, description, OG image, canonical), JSON-LD `EducationalOrganization`/`NewsArticle`, sitemap, `routeRules` SWR 60 detik + endpoint `/api/_purge` yang dipanggil listener `ContentChanged` | Playwright: setiap URL di daftar lama → 200 dan `<title>` sesuai konten; Lighthouse SEO ≥ 95; preview WhatsApp/Facebook menampilkan judul dan gambar berita; konten baru tampil ≤ 60 detik setelah disimpan di Filament |
 | 6 | Area akun Nuxt: `/login`, `/reset-password`, `/verifikasi-email`, `/siswa/{dashboard,akun-saya,informasi-pribadi,foto-profil}`, `/TAS/{akun-saya,foto-profil}`, `/e-learning/{id}`, `/download`; API `/api/v1/me`, `/me/profile`, `/me/personal-info`, `/me/avatar` dengan whitelist field dari Task 3 Fase 0; dropdown wilayah bertingkat | API: 401 untuk tamu, field terlarang diabaikan (test Task 3 di-port); Playwright: siswa menyimpan informasi pribadi di viewport 375 px |
 | 7 | Deploy & peralihan: VPS (Nginx + PHP-FPM + Node/systemd), CI GitHub Actions dengan job `backend` (Pint, Larastan, Pest) dan `frontend` (lint, Vitest, build, Playwright), backup terjadwal, security headers, dokumentasi serah terima, dry-run di staging dengan snapshot produksi; peralihan = deploy branch backend baru menggantikan `master` (view Blade dan route lama sudah tidak ada di branch baru sejak Fase 1), migrasi `2026_12_11_*` dan `2026_12_12_*` dijalankan dengan `--path` | CI hijau; dry-run tanpa error; checklist pasca-peralihan: login 5 peran, publikasi 1 berita, sitemap, SSL, Sentry di kedua aplikasi |
@@ -184,6 +184,25 @@ Enam controller (`{Guru,Siswa,TAS}/DashboardAkunSayaController@update`, `{Guru,S
 
 ---
 
+## Status Fase 4 (selesai 2026-12-11)
+
+Rincian ada di `2026-12-11-fase-4-api-publik.md`, branch `feat/fase-4-api-publik`. Hasil: 263 test lolos, `composer audit` bersih, spesifikasi OpenAPI di `docs/api/openapi.json` (ekspor ulang dengan `php artisan scramble:export --path=docs/api/openapi.json` setiap kali kontrak berubah).
+
+Keputusan yang diambil di fase ini:
+- **Data pribadi pegawai tidak dipublikasikan.** Halaman guru/TAS lama menampilkan alamat dan nomor HP. `teachers`/`staff` kini hanya mengirim nama, NIP, status kepegawaian, dan foto. Menunggu konfirmasi pengguna; kalau sekolah ingin kontak tetap tampil, tambahkan field di `EmployeeResource`.
+- Guru/TAS ditentukan dari peran spatie, bukan `users.status`. Statistik pegawai di beranda memakai satu query agregat yang di-cache 10 menit (`EmployeeStats`); `status_pegawai` kosong masuk ke `Lainnya`.
+- HTML dibersihkan saat output (`PublicHtml`), jadi konten lama di DB aman tanpa command sekali jalan. Catatan Fase 3 soal `content:purify` tidak diperlukan lagi.
+- Halaman `akreditasi`, `lambang`, `kalender` tidak punya endpoint (statis, pindah ke Nuxt).
+- Detail memakai `{id}`; API tidak memeriksa slug. Nuxt yang mengarahkan (301) ke slug kanonik.
+- `POST /suggestions`: 3/menit dan 20/hari per IP, ditambah Cloudflare Turnstile (`TURNSTILE_SECRET_KEY`; kosong = dilewati). `phone_number` kini wajib karena kolomnya NOT NULL (form lama error 500 kalau kosong).
+
+Catatan untuk fase berikutnya:
+- Fase 5: Nuxt memasang widget Turnstile (`TURNSTILE_SITE_KEY`) dan mengirim `turnstile_token`. Redirect 301 ke slug kanonik untuk berita, informasi, program keahlian (`Str::slug(name)`), dan galeri video. Isi halaman statis lama diambil dari `master` (`resources/views/pages/{akreditasi,lambang,kalender}.blade.php`).
+- Fase 5: purge cache Nuxt untuk `/` juga perlu saat akun guru/TAS berubah (lihat catatan Fase 3 tentang `User`). Panggil juga `EmployeeStats::forget()` di sana.
+- Fase 7: **TrustProxies wajib** sebelum peralihan. Tanpa itu semua pengunjung di belakang proxy berbagi satu bucket throttle, sehingga form saran terkunci untuk semua orang setelah 3 kiriman per menit. Isi `TURNSTILE_SECRET_KEY` di produksi.
+- Fase 7: `video_items`, `courses`, `competency_galleries`, `facility_galleries` punya kolom `deleted_at`, tetapi modelnya (dulu dan sekarang) tidak memakai SoftDeletes. Cek `SELECT COUNT(*) FROM <tabel> WHERE deleted_at IS NOT NULL` di produksi; kalau ada isinya, baris itu kini tampil di API publik.
+- Fase 7: purifier dijalankan per request untuk kolom HTML. Pastikan `storage/app/purifier` writable dan cache SWR Nuxt aktif agar beban tetap kecil.
+
 ## Status Fase 3 (selesai 2026-12-11)
 
 Rincian ada di `2026-12-11-fase-3-panel-filament.md`, branch `feat/fase-3-panel`. Filament 5.12 dengan panel `admin` (admin + OSIS) dan `guru`. Hasil: 223 test lolos, `composer audit` bersih. Sesuai keputusan sinkronisasi data, panel tidak menyediakan form data pribadi siswa/pegawai. Admin hanya mengelola akun (nama, email, NIP/NISN, peran, kelas, dan tautan aktivasi).
@@ -195,7 +214,7 @@ Keputusan yang diambil di fase ini:
 - Halaman `dashboard-lambang` dan `dashboard-kalender` lama tidak di-port karena isinya statis (pindah ke Fase 5).
 
 Catatan untuk fase berikutnya:
-- Fase 4: HTML lama di DB belum disanitasi, karena cast `PurifiedHtml` hanya bekerja saat data disimpan. Sebelum API publik mengembalikan HTML, buat command sekali jalan (mis. `content:purify`) atau sanitasi saat output.
+- Fase 4: HTML lama di DB belum disanitasi, karena cast `PurifiedHtml` hanya bekerja saat data disimpan. ✅ Diselesaikan di Fase 4 dengan sanitasi saat output.
 - Fase 4/7: cek data video lama dengan `SELECT id, videos FROM video_items WHERE videos NOT LIKE 'https://www.youtube.com/embed/%'`. Baris seperti ini gagal validasi saat diedit di panel.
 - Fase 5: `User` tidak memicu `ContentChanged`, padahal halaman tenaga pendidik/administrasi publik membaca tabel `users`. Tambahkan pemicu saat listener purge dibuat.
 - `UploadRules::document()`: file OOXML yang entri zip pertamanya `_rels/.rels` (bukan `[Content_Types].xml`) terdeteksi sebagai `application/zip` dan ditolak. File dari Word/Excel/LibreOffice dengan urutan standar lolos (diuji). Uji dengan beberapa file asli dari sekolah sebelum peralihan.
