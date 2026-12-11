@@ -4,6 +4,7 @@
  * GET /__requests mengembalikan log request (untuk memeriksa body POST /suggestions).
  */
 import { createServer } from 'node:http'
+import { createAccountHandler } from './account.mjs'
 import * as f from './fixtures.mjs'
 
 const PORT = Number(process.env.MOCK_API_PORT ?? 8787)
@@ -47,13 +48,29 @@ const routes = [
 ]
 
 function send(res, status, body, headers = {}) {
-  res.writeHead(status, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', ...headers })
+  if (status === 204) {
+    res.writeHead(status, headers)
+    return res.end()
+  }
+  res.writeHead(status, { 'Content-Type': 'application/json', ...headers })
   res.end(JSON.stringify(body))
 }
 
+const account = createAccountHandler({ send, paginate, prefix: PREFIX, origin: `http://localhost:${PORT}` })
+
 createServer(async (req, res) => {
   const url = new URL(req.url, `http://localhost:${PORT}`)
-  if (req.method === 'OPTIONS') return send(res, 204, null)
+  // CORS dengan kredensial (cookie), seperti config/cors.php: origin dipantulkan, bukan '*'.
+  res.setHeader('Access-Control-Allow-Origin', req.headers.origin ?? '*')
+  res.setHeader('Access-Control-Allow-Credentials', 'true')
+  res.setHeader('Vary', 'Origin')
+  if (req.method === 'OPTIONS') {
+    return send(res, 204, null, {
+      'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
+      'Access-Control-Allow-Headers': req.headers['access-control-request-headers'] ?? '*',
+    })
+  }
+  if (await account(req, res, url) !== false) return
   if (url.pathname.startsWith('/storage/')) {
     res.writeHead(200, { 'Content-Type': 'image/png' })
     return res.end(PNG)

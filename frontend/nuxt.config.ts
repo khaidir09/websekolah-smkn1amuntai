@@ -6,6 +6,9 @@ const SITE_NAME = 'SMK Negeri 1 Amuntai'
 // setiap kali konten disimpan di Filament, jadi perubahan biasanya tampil seketika.
 const swr = { swr: 60 }
 
+// Halaman akun: dirender hanya di browser (data milik pengguna), tidak di-cache, tidak diindeks.
+const account = { ssr: false, headers: { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' } }
+
 export default defineNuxtConfig({
   compatibilityDate: '2026-12-01',
   modules: ['@nuxtjs/sitemap'],
@@ -39,6 +42,9 @@ export default defineNuxtConfig({
     public: {
       // Alamat API dari browser. Env: NUXT_PUBLIC_API_BASE.
       apiBase: 'http://localhost:8000/api/v1',
+      // Origin backend Laravel (sanctum/csrf-cookie, panel /admin dan /guru). Env: NUXT_PUBLIC_BACKEND_URL.
+      // Kosong = origin dari apiBase.
+      backendUrl: '',
       // Cloudflare Turnstile untuk form saran. Env: NUXT_PUBLIC_TURNSTILE_SITE_KEY. Kosong = widget tidak dipasang.
       turnstileSiteKey: '',
     },
@@ -69,11 +75,21 @@ export default defineNuxtConfig({
     '/galeri-video': swr,
     '/galeri-video/**': swr,
     '/saran': swr,
+
+    '/login': account,
+    '/lupa-password': account,
+    '/reset-password': account,
+    '/verifikasi-email': account,
+    '/siswa/**': account,
+    '/TAS/**': account,
+    // `:id`, bukan `*`: pola `*` juga cocok dengan `/e-learning` (halaman publik ber-SWR).
+    '/e-learning/:id': account,
+    '/download': account,
   },
 
   sitemap: {
     sources: ['/api/__sitemap__/urls'],
-    exclude: ['/api/**'],
+    exclude: ['/api/**', '/login', '/lupa-password', '/reset-password', '/verifikasi-email', '/siswa/**', '/TAS/**', '/download'],
     cacheMaxAgeSeconds: 600,
   },
 

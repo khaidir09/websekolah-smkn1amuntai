@@ -106,3 +106,7 @@ it('ignores forbidden fields on self update', function () {
         ->and($fresh->getRoleNames()->all())->toBe(['siswa'])
         ->and(Hash::check('rahasia123', $fresh->password))->toBeTrue();
 });
+
+it('answers guests in Indonesian', function () {
+    $this->getJson('/api/v1/me/profile')->assertUnauthorized()->assertJsonPath('message', 'Silakan masuk terlebih dahulu.');
+});

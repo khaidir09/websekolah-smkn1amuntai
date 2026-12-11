@@ -88,3 +88,8 @@ it('returns 404 when the file is missing or outside assets', function () {
     $this->actingAs($u)->getJson("/api/v1/downloads/{$outside->id}/file")->assertNotFound();
     $this->actingAs($u)->getJson('/api/v1/downloads/999/file')->assertNotFound();
 });
+
+it('answers unverified accounts in Indonesian', function () {
+    $this->actingAs(User::factory()->siswa()->unverified()->create())->getJson('/api/v1/downloads')
+        ->assertForbidden()->assertJsonPath('message', 'Alamat email Anda belum diverifikasi.');
+});

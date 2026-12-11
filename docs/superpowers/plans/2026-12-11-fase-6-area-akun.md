@@ -1,6 +1,6 @@
 # Fase 6 — Area Akun Nuxt — Rencana Implementasi
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Siswa dan TAS bisa login, mengaktifkan akun, mengelola akun dan foto profil, serta membuka e-learning dan download dari portal Nuxt. Semua lewat API `/api/v1/me/*` yang memakai cookie SPA Sanctum.
 
@@ -34,30 +34,38 @@
 ---
 
 ### Task 1: API akun (`/me/profile`, `/me/personal-info`, `/me/avatar`)
-- [ ] Pest: 401 tamu; profil siswa berisi kelas, program keahlian, wali kelas; `PUT /me/profile` mengubah email (dengan `current_password`) dan mengabaikan field terlarang; personal-info siswa saja (403 untuk TAS/guru), dengan nama wilayah; avatar valid/tidak valid; `no-store`.
-- [ ] Implementasi controller, FormRequest, Resource.
+- [x] Pest: 401 tamu; profil siswa berisi kelas, program keahlian, wali kelas; `PUT /me/profile` mengubah email (dengan `current_password`) dan mengabaikan field terlarang; personal-info siswa saja (403 untuk TAS/guru), dengan nama wilayah; avatar valid/tidak valid; `no-store`.
+- [x] Implementasi controller, FormRequest, Resource.
 
 ### Task 2: API e-learning & download (verified)
-- [ ] Pest: 401 tamu, 403 belum terverifikasi, 200 terverifikasi (siswa, guru, TAS); paginasi; 404 course tidak ada; endpoint file men-stream dari disk `public` dan 404 kalau file hilang.
-- [ ] Implementasi, ekspor ulang OpenAPI.
+- [x] Pest: 401 tamu, 403 belum terverifikasi, 200 terverifikasi (siswa, guru, TAS); paginasi; 404 course tidak ada; endpoint file men-stream dari disk `public` dan 404 kalau file hilang.
+- [x] Implementasi, ekspor ulang OpenAPI.
 
 ### Task 3: Fondasi auth Nuxt
-- [ ] `useAuth()` (csrf, login, logout, fetchUser, cookie penanda), `apiFetch` klien, util `safeRedirect` dan `homeFor(user)` (Vitest).
-- [ ] Middleware rute `auth`, meta `roles` dan `verified`. `routeRules` `ssr: false` + `X-Robots-Tag: noindex` untuk halaman akun.
-- [ ] Navbar: `<ClientOnly>` Masuk/Akun Saya.
+- [x] `useAuth()` (csrf, login, logout, fetchUser, cookie penanda), `apiFetch` klien, util `safeRedirect` dan `homeFor(user)` (Vitest).
+- [x] Middleware rute `auth`, meta `roles` dan `verified`. `routeRules` `ssr: false` + `X-Robots-Tag: noindex` untuk halaman akun.
+- [x] Navbar: `<ClientOnly>` Masuk/Akun Saya.
 
 ### Task 4: Halaman auth
-- [ ] `/login`, `/lupa-password`, `/reset-password`, `/verifikasi-email` (verifikasi via URL bertanda tangan dan kirim ulang).
+- [x] `/login`, `/lupa-password`, `/reset-password`, `/verifikasi-email` (verifikasi via URL bertanda tangan dan kirim ulang).
 
 ### Task 5: Halaman akun siswa & TAS
-- [ ] Layout `account` (sidebar per peran, mobile-friendly).
-- [ ] `/siswa/dashboard`, `/siswa/akun-saya`, `/siswa/informasi-pribadi` (read-only), `/siswa/foto-profil`, `/TAS/akun-saya`, `/TAS/foto-profil`.
+- [x] Layout `account` (sidebar per peran, mobile-friendly).
+- [x] `/siswa/dashboard`, `/siswa/akun-saya`, `/siswa/informasi-pribadi` (read-only), `/siswa/foto-profil`, `/TAS/akun-saya`, `/TAS/foto-profil`.
 
 ### Task 6: E-learning detail & download
-- [ ] `/e-learning/{id}` (tabel di desktop, kartu di mobile, paginasi) dan `/download`.
+- [x] `/e-learning/{id}` (tabel di desktop, kartu di mobile, paginasi) dan `/download`.
 
 ### Task 7: Playwright
-- [ ] Mock API: auth dengan cookie, `/me/*`, e-learning, download.
-- [ ] Skenario: tamu diarahkan ke login; login siswa → dashboard; siswa membuka informasi pribadi dan menyimpan akun saya di viewport 375 px; TAS tidak bisa membuka `/siswa/*`; open redirect ditolak; e-learning dan download tampil.
+- [x] Mock API: auth dengan cookie, `/me/*`, e-learning, download.
+- [x] Skenario: tamu diarahkan ke login; login siswa → dashboard; siswa membuka informasi pribadi dan menyimpan akun saya di viewport 375 px; TAS tidak bisa membuka `/siswa/*`; open redirect ditolak; e-learning dan download tampil.
 
 ### Task 8: Typecheck, build, seluruh test, catat status di rencana induk
+
+Semua task selesai 2026-12-11. Hasil: Pest 311 lolos, Vitest 32 lolos, Playwright 67 lolos (spec akun stabil setelah 3× ulang), `nuxt typecheck` bersih, Pint bersih. Selain itu, smoke test curl terhadap Laravel asli (MariaDB, `php artisan serve`) memverifikasi alur CSRF cookie → login → `/me/profile` → PUT tanpa XSRF (419) → ganti email → download 403 (belum terverifikasi) → logout → 401.
+
+Perbedaan dari rencana awal:
+- Ada halaman tambahan `/lupa-password` (juga dipakai untuk aktivasi akun siswa baru).
+- `e-learning.vue` dipindah ke `e-learning/index.vue` supaya `/e-learning/:id` bukan rute anak.
+- File materi dan unduhan di-stream lewat `/api/v1/{elearnings,downloads}/{id}/file` (wajib login dan terverifikasi), bukan lewat URL `/storage/...` publik.
+- Pesan bawaan framework untuk JSON (`Unauthenticated.`, `Your email address is not verified.`) diterjemahkan lewat `lang/id.json`.
