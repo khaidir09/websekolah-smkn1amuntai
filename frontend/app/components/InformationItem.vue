@@ -13,7 +13,7 @@ const to = computed(() => `/informasi-sekolah/${props.item.id}/${canonicalSlug(p
     <h2 class="mt-1 text-base font-bold leading-snug text-ink sm:text-lg">
       <NuxtLink
         :to="to"
-        class="transition-colors group-hover:text-brand-700 after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:rounded-(--radius-card) focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-brand-700"
+        class="transition-colors group-hover:text-brand-700 after:absolute after:inset-0 focus-visible:outline-none"
       >
         {{ item.title }}
       </NuxtLink>

@@ -19,3 +19,45 @@ test('tidak ada scroll horizontal', async ({ page }) => {
     expect(overflow, path).toBeLessThanOrEqual(0)
   }
 })
+
+test('fokus keyboard pada kartu berita dan informasi terlihat tidak terpotong', async ({ page }) => {
+  for (const [path, linkName] of [
+    ['/berita-sekolah', 'Siswa SMKN 1 Amuntai Juara LKS Provinsi'],
+    ['/informasi-sekolah', 'Pengumuman Libur Semester Ganjil'],
+  ] as const) {
+    await page.goto(path)
+    const link = page.getByRole('link', { name: linkName })
+    const card = link.locator('xpath=ancestor::article[1]')
+
+    // Tekan Tab sampai tautan di dalam kartu mendapat fokus keyboard (:focus-visible).
+    for (let i = 0; i < 20; i++) {
+      await page.keyboard.press('Tab')
+      if (await link.evaluate(el => document.activeElement === el)) break
+    }
+
+    await expect(link).toBeFocused()
+    const focusInfo = await card.evaluate((article) => {
+      const style = getComputedStyle(article)
+      // Outline pada elemen sendiri tidak pernah dipotong oleh overflow: hidden milik elemen itu sendiri;
+      // pastikan juga tidak ada leluhur dengan overflow hidden/clip yang memotong outline kartu.
+      let clippedByAncestor = false
+      let parent = article.parentElement
+      while (parent && parent !== document.body) {
+        const ps = getComputedStyle(parent)
+        if (ps.overflow === 'hidden' || ps.overflow === 'clip') {
+          clippedByAncestor = true
+          break
+        }
+        parent = parent.parentElement
+      }
+      return {
+        outlineStyle: style.outlineStyle,
+        outlineWidth: Number.parseFloat(style.outlineWidth),
+        clippedByAncestor,
+      }
+    })
+    expect(focusInfo.outlineStyle, path).not.toBe('none')
+    expect(focusInfo.outlineWidth, path).toBeGreaterThanOrEqual(2)
+    expect(focusInfo.clippedByAncestor, path).toBe(false)
+  }
+})

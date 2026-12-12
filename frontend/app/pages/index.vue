@@ -22,7 +22,7 @@ const infoLink = (i: { id: number, slug: string | null, title: string }) => `/in
     <section v-if="home.banners.length" class="container-page pt-5 sm:pt-6">
       <MediaCarousel :items="home.banners" label="Banner sekolah" :autoplay="6000">
         <template #item="{ item, index }">
-          <component :is="item.url ? 'a' : 'div'" :href="item.url || undefined" :target="item.url ? '_blank' : undefined" :rel="item.url ? 'noopener' : undefined" class="block">
+          <component :is="item.url ? 'a' : 'div'" :href="item.url || undefined" :target="item.url ? '_blank' : undefined" :rel="item.url ? 'noopener' : undefined" class="block rounded-(--radius-media) focus-visible:outline-offset-[-3px]">
             <img
               v-if="item.photo_url"
               :src="item.photo_url"

@@ -38,7 +38,7 @@ usePageSeo({ title: 'E-Learning', description: 'Materi pembelajaran daring (e-le
             <li v-for="course in group.items" :key="course.id">
               <NuxtLink
                 :to="`/e-learning/${course.id}`"
-                class="group flex min-h-11 items-center justify-between gap-2 px-5 py-2.5 text-sm font-medium text-ink-secondary transition-colors hover:bg-brand-50 hover:text-brand-700"
+                class="group flex min-h-11 items-center justify-between gap-2 px-5 py-2.5 text-sm font-medium text-ink-secondary transition-colors hover:bg-brand-50 hover:text-brand-700 focus-visible:outline-offset-[-2px]"
               >
                 <span>{{ course.name }}</span>
                 <svg class="size-4 shrink-0 text-ink-muted transition-colors group-hover:text-brand-700" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
