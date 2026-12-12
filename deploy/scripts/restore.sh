@@ -187,10 +187,22 @@ EOF
         QUEUE_STOPPED=true
     fi
 
-    # 1. Pulihkan basis data MariaDB
+    # 1. Pulihkan basis data MariaDB/MySQL
     if [[ "${RESTORE_DB}" == true ]]; then
-        log "Memulihkan basis data '${DB_NAME}' dari ${db_file}..."
-        gunzip -c "${db_file}" | mariadb --defaults-extra-file="${MYSQL_CNF}" "${DB_NAME}"
+        local db_bin=""
+        if command -v mariadb >/dev/null 2>&1; then
+            db_bin="mariadb"
+        elif command -v mysql >/dev/null 2>&1; then
+            db_bin="mysql"
+        else
+            die "Perintah 'mariadb' maupun 'mysql' tidak ditemukan."
+        fi
+
+        log "Memulihkan basis data '${DB_NAME}' (${db_bin}) dari ${db_file}..."
+        {
+            printf '%s\n' '/*!80400 SET SESSION restrict_fk_on_non_standard_key = OFF; */'
+            gunzip -c "${db_file}"
+        } | "${db_bin}" --defaults-extra-file="${MYSQL_CNF}" "${DB_NAME}"
         log "Pemulihan basis data selesai."
     fi
 

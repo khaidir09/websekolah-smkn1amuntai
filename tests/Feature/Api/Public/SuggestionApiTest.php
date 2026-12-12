@@ -50,3 +50,16 @@ it('throttles to three suggestions per minute per ip', function () use ($valid) 
     $this->postJson('/api/v1/suggestions', $valid)->assertTooManyRequests();
     expect(Suggestion::count())->toBe(3);
 });
+
+it('accepts stateless submissions from stateful frontend origins without csrf', function () use ($valid) {
+    config([
+        'services.turnstile.secret' => null,
+        'sanctum.stateful' => ['www.smkn1amuntai.sch.id'],
+    ]);
+
+    $this->withHeader('Referer', 'https://www.smkn1amuntai.sch.id/saran')
+        ->postJson('/api/v1/suggestions', $valid)
+        ->assertCreated();
+
+    expect(Suggestion::count())->toBe(1);
+});

@@ -45,11 +45,20 @@ main() {
 
     mkdir -p "${BACKUP_DIR}"
 
-    # 1. Dump basis data MariaDB
+    # 1. Dump basis data MariaDB/MySQL
+    local dump_bin=""
+    if command -v mariadb-dump >/dev/null 2>&1; then
+        dump_bin="mariadb-dump"
+    elif command -v mysqldump >/dev/null 2>&1; then
+        dump_bin="mysqldump"
+    else
+        die "Perintah 'mariadb-dump' maupun 'mysqldump' tidak ditemukan."
+    fi
+
     local db_tmp="${BACKUP_DIR}/database.sql.gz.tmp"
     local db_file="${BACKUP_DIR}/database.sql.gz"
-    log "Membuat cadangan basis data MariaDB '${DB_NAME}' ke ${db_file}..."
-    mariadb-dump \
+    log "Membuat cadangan basis data '${DB_NAME}' (${dump_bin}) ke ${db_file}..."
+    "${dump_bin}" \
         --defaults-extra-file="${MYSQL_CNF}" \
         --single-transaction \
         --routines \
