@@ -10,7 +10,8 @@ usePageSeo({
 })
 
 const activeCompetency = ref(0)
-const students = computed(() => (home.value.students ? groupStudents(home.value.students.by_class) : []))
+const students = computed(() => home.value.students?.grades ?? [])
+const majorRows = (majors: Array<{ label: string, total: number }>) => majors.map(m => ({ label: m.label, value: m.total }))
 const employeeRows = (byStatus: Record<string, number>) => Object.entries(byStatus).map(([label, value]) => ({ label, value }))
 const infoLink = (i: { id: number, slug: string | null, title: string }) => `/informasi-sekolah/${i.id}/${canonicalSlug(i.slug, i.title)}`
 </script>
@@ -180,7 +181,7 @@ const infoLink = (i: { id: number, slug: string | null, title: string }) => `/in
     <section v-if="students.length" class="container-page section-pad">
       <h2 class="section-title">Jumlah Peserta Didik Aktif</h2>
       <div class="grid gap-6 md:grid-cols-3">
-        <StatBar v-for="g in students" :key="g.key" :title="g.title" :total="g.total" :rows="g.rows" />
+        <StatBar v-for="g in students" :key="g.grade" :title="`Kelas ${g.grade}`" :total="g.total" :rows="majorRows(g.majors)" />
       </div>
     </section>
 

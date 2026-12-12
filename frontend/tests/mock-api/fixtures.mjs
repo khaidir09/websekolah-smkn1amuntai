@@ -66,7 +66,11 @@ export const home = {
   informations: informations.map(({ description, ...rest }) => rest),
   news: news.slice(0, 3).map(({ description, link_facebook, ...rest }) => rest),
   achievements,
-  students: { total: 18, by_class: { x_mm: 1, x_tkj: 1, x_bdp: 1, x_otkp: 1, x_akl: 1, x_fkk: 1, xi_mm: 1, xi_tkj: 1, xi_bdp: 1, xi_otkp: 1, xi_akl: 1, xi_fkk: 1, xii_mm: 1, xii_tkj: 1, xii_bdp: 1, xii_otkp: 1, xii_akl: 1, xii_fkk: 1 } },
+  students: {
+    total: 18,
+    updated_at: '2026-12-12T11:36:52+08:00',
+    grades: ['X', 'XI', 'XII'].map(grade => ({ grade, total: 6, majors: ['DKV', 'TJKT', 'MPLB', 'AKT', 'Tek. Farmasi', 'Bisnis Digital'].map(label => ({ label, total: 1 })) })),
+  },
   employees: {
     guru: { total: 12, by_status: { PNS: 6, PPPK: 6, 'Kontrak Provinsi': 0, 'Honor Sekolah': 0 } },
     tas: { total: 3, by_status: { PNS: 2, PPPK: 1, 'Kontrak Provinsi': 0, 'Honor Sekolah': 0 } },

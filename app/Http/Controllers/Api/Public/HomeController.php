@@ -14,14 +14,14 @@ use App\Models\CompetencyGallery;
 use App\Models\Extracurricular;
 use App\Models\Information;
 use App\Models\News;
-use App\Models\TotalStudent;
 use App\Support\EmployeeStats;
 use App\Support\PublicFile;
 use App\Support\PublicHtml;
+use App\Support\StudentStats;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Str;
 
-/** Semua data beranda dalam satu respons (maksimal 8 query). */
+/** Semua data beranda dalam satu respons (maksimal 7 query saat cache dingin). */
 class HomeController
 {
     public function __invoke(): JsonResponse
@@ -40,9 +40,6 @@ class HomeController
                 'cover_photo_url' => PublicFile::url($c->getAttribute('cover_photo')),
             ]);
 
-        $students = TotalStudent::query()->orderBy('id')->first();
-        $byClass = $students ? collect($students->only($students->getFillable()))->map(fn ($v) => (int) $v)->all() : null;
-
         return response()->json(['data' => [
             'banners' => BannerResource::collection(Banner::query()->orderBy('id')->get()),
             'competencies' => $competencies,
@@ -50,7 +47,7 @@ class HomeController
             'informations' => InformationResource::collection(Information::query()->latest()->latest('id')->limit(7)->get()),
             'news' => NewsResource::collection(News::query()->latest()->latest('id')->limit(3)->get()),
             'achievements' => AchievementResource::collection(Achievement::query()->latest()->latest('id')->limit(5)->get()),
-            'students' => $byClass === null ? null : ['total' => array_sum($byClass), 'by_class' => $byClass],
+            'students' => StudentStats::get(),
             'employees' => EmployeeStats::get(),
         ]]);
     }
