@@ -84,3 +84,14 @@ it('refuses panel login for a role without access', function () {
 
     $this->assertGuest();
 });
+
+it('redirects to the site home page after logging out of a panel', function (string $panel, string $state) {
+    $this->actingAs(User::factory()->{$state}()->create())
+        ->post("/{$panel}/logout")
+        ->assertRedirect(config('app.frontend_url'));
+
+    $this->assertGuest();
+})->with([
+    'admin' => ['admin', 'admin'],
+    'guru' => ['guru', 'guru'],
+]);
