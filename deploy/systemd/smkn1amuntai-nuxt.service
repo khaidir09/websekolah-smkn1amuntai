@@ -1,0 +1,60 @@
+# Unit systemd untuk server SSR Nuxt 4 (Nitro) portal publik SMKN 1 Amuntai.
+# Salin berkas ini ke /etc/systemd/system/smkn1amuntai-nuxt.service lalu jalankan:
+#   sudo systemctl daemon-reload && sudo systemctl enable --now smkn1amuntai-nuxt.service
+
+[Unit]
+Description=SMKN 1 Amuntai — Portal Nuxt 4 SSR
+Documentation=file:///var/www/smkn1amuntai/current/docs/deploy/README.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=smkn1
+Group=smkn1
+WorkingDirectory=/var/www/smkn1amuntai/current/frontend
+
+# Berkas variabel lingkungan frontend (izin 0640, milik root:smkn1)
+EnvironmentFile=/etc/smkn1amuntai/frontend.env
+Environment=NODE_ENV=production
+Environment=HOST=127.0.0.1
+Environment=PORT=3000
+Environment=NITRO_HOST=127.0.0.1
+Environment=NITRO_PORT=3000
+
+ExecStart=/usr/bin/node /var/www/smkn1amuntai/current/frontend/.output/server/index.mjs
+
+Restart=always
+RestartSec=3
+TimeoutStopSec=30
+KillSignal=SIGTERM
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=smkn1amuntai-nuxt
+
+# Batas sumber daya agar aman di VPS 2 GB RAM
+MemoryMax=512M
+LimitNOFILE=65536
+
+# Pengamanan proses (hardening).
+# Catatan: MemoryDenyWriteExecute tidak diaktifkan karena mesin V8 Node.js memerlukan JIT.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+AmbientCapabilities=
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target

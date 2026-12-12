@@ -68,7 +68,7 @@ Selama Fase 1–5, aplikasi Blade lama tetap melayani pengguna. Peralihan dilaku
 | 4 ✅ | API publik read-only `/api/v1`: `home`, `news`, `informations`, `agendas`, `achievements`, `competencies`, `facilities`, `videos`, `teachers`, `staff`, `pages/{sambutan,sejarah,visi-misi,tata-tertib,lambang,kalender,struktur,akreditasi}`, `regions/*`; `POST /api/v1/suggestions` dengan rate limit + Turnstile; query `HomeController` diganti `latest()->limit()` + satu query agregat ber-cache | Contract test per endpoint (struktur JSON + 404 untuk ID/slug salah); `home` ≤ 8 query; spesifikasi OpenAPI dari Scramble di-commit |
 | 5 ✅ | `frontend/` Nuxt 4 portal publik: semua URL publik lama di-port 1:1, `useSeoMeta` per halaman (title, description, OG image, canonical), JSON-LD `EducationalOrganization`/`NewsArticle`, sitemap, `routeRules` SWR 60 detik + endpoint `/api/_purge` yang dipanggil listener `ContentChanged` | Playwright: setiap URL di daftar lama → 200 dan `<title>` sesuai konten; Lighthouse SEO ≥ 95; preview WhatsApp/Facebook menampilkan judul dan gambar berita; konten baru tampil ≤ 60 detik setelah disimpan di Filament |
 | 6 ✅ | Area akun Nuxt: `/login`, `/reset-password`, `/verifikasi-email`, `/siswa/{dashboard,akun-saya,informasi-pribadi,foto-profil}`, `/TAS/{akun-saya,foto-profil}`, `/e-learning/{id}`, `/download`; API `/api/v1/me`, `/me/profile`, `/me/personal-info`, `/me/avatar` dengan whitelist field dari Task 3 Fase 0; dropdown wilayah bertingkat | API: 401 untuk tamu, field terlarang diabaikan (test Task 3 di-port); Playwright: siswa menyimpan informasi pribadi di viewport 375 px |
-| 7 | Deploy & peralihan: VPS (Nginx + PHP-FPM + Node/systemd), CI GitHub Actions dengan job `backend` (Pint, Larastan, Pest) dan `frontend` (lint, Vitest, build, Playwright), backup terjadwal, security headers, dokumentasi serah terima, dry-run di staging dengan snapshot produksi; peralihan = deploy branch backend baru menggantikan `master` (view Blade dan route lama sudah tidak ada di branch baru sejak Fase 1), migrasi `2026_12_11_*` dan `2026_12_12_*` dijalankan dengan `--path` | CI hijau; dry-run tanpa error; checklist pasca-peralihan: login 5 peran, publikasi 1 berita, sitemap, SSL, Sentry di kedua aplikasi |
+| 7 🟡 | Deploy & peralihan: VPS (Nginx + PHP-FPM + Node/systemd), CI GitHub Actions dengan job `backend` (Pint, Larastan, Pest) dan `frontend` (lint, Vitest, build, Playwright), backup terjadwal, security headers, dokumentasi serah terima, dry-run di staging dengan snapshot produksi; peralihan = deploy branch backend baru menggantikan `master` (view Blade dan route lama sudah tidak ada di branch baru sejak Fase 1), migrasi `2026_12_11_*` dan `2026_12_12_*` dijalankan dengan `--path` | CI hijau; dry-run tanpa error; checklist pasca-peralihan: login 5 peran, publikasi 1 berita, sitemap, SSL, Sentry di kedua aplikasi |
 
 Pengganti paket: `yajra/datatables` → Filament Tables; `azishapidin/indoregion` → tanpa paket: tabel `provinces`/`regencies`/`districts` dan ID BPS yang ada tetap dipakai, data seed disimpan di `database/data/regions/` (keputusan Fase 1); CKEditor CDN → Filament RichEditor + purifier; Livewire 2 + Bootstrap + jQuery + Vue 2 → Nuxt 4 + Tailwind 4; Mix → dihapus; PHPUnit 9 → Pest.
 
@@ -183,6 +183,14 @@ Enam controller (`{Guru,Siswa,TAS}/DashboardAkunSayaController@update`, `{Guru,S
 **Selesai Fase 0:** deploy ke produksi lama. Lalu tulis plan rinci Fase 1. Skenario di `tests/Feature/Security/*` menjadi daftar kasus yang wajib di-port ke panel Filament (Fase 3) dan API `/me` (Fase 6).
 
 ---
+
+## Status Fase 7 (bagian repo selesai 2026-12-11; peralihan menunggu)
+
+Rincian ada di `2026-12-11-fase-7-deploy.md`, branch `feat/fase-7-deploy`. Sebagian pekerjaan (artefak deploy dan CI) didelegasikan ke Antigravity lalu direview. Hasil: Pest 323, Larastan level 5 dengan 0 error, dan Pint bersih.
+
+Tindak lanjut fase sebelumnya yang sudah ditutup: TrustProxies (Fase 2/4), throttle forgot/reset password (Fase 2), email reset diantrekan (Fase 2), Nginx menolak `/storage/assets/{elearning,download}/` (Fase 6), dan cache `/_nuxt` + `gzip_static` + blokir `/api/_purge` (Fase 5). `AuthenticateSession` sudah aktif lewat middleware stateful Sanctum.
+
+Masih terbuka, dan hampir semuanya butuh data atau akses dari pengguna: hasil `docs/deploy/pra-peralihan.sql` (hash, wali kelas, baris terhapus, video, tautan file), cost hash tiruan, uji file Office asli, dry-run staging, `@sentry/nuxt`, Lighthouse dengan data asli, dan optimasi gambar upload.
 
 ## Status Fase 6 (selesai 2026-12-11)
 

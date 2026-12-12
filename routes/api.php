@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\Public\RegionController;
 use App\Http\Controllers\Api\Public\SuggestionController;
 use App\Http\Controllers\Api\Public\VideoController;
 use Illuminate\Support\Facades\Route;
+use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
 
 /** Indeks API v1. Prefix `api/v1` dipasang di bootstrap/app.php. */
 Route::get('/', fn () => ['name' => config('app.name'), 'version' => 'v1'])->name('api.v1.index');
@@ -75,5 +76,8 @@ Route::name('api.v1.')->group(function () {
         Route::get('regencies/{regency}/districts', 'districts')->where('regency', '[0-9]{4}')->name('districts');
     });
 
-    Route::post('suggestions', [SuggestionController::class, 'store'])->middleware('throttle:suggestions')->name('suggestions.store');
+    Route::post('suggestions', [SuggestionController::class, 'store'])
+        ->withoutMiddleware([EnsureFrontendRequestsAreStateful::class])
+        ->middleware('throttle:suggestions')
+        ->name('suggestions.store');
 });

@@ -42,7 +42,7 @@ class ClassRoomResource extends Resource
             TextInput::make('name')->label('Nama kelas')->required()->maxLength(255),
             Select::make('competencies_id')->label('Program keahlian')->relationship('competency', 'name')->required()->preload(),
             Select::make('users_id')->label('Wali kelas')->required()->searchable()->preload()
-                ->relationship('user', 'name', fn (Builder $query) => $query->role(Role::Guru->value)),
+                ->relationship('user', 'name', fn (Builder $query) => $query->scopes(['role' => [Role::Guru->value]])),
         ]);
     }
 

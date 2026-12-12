@@ -12,6 +12,7 @@ class Course extends Model
 
     protected $fillable = ['name', 'category'];
 
+    /** @return HasMany<Elearning, $this> */
     public function elearnings(): HasMany
     {
         return $this->hasMany(Elearning::class, 'courses_id');

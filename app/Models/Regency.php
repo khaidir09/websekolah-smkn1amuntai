@@ -15,11 +15,13 @@ class Regency extends Model
 
     protected $keyType = 'string';
 
+    /** @return BelongsTo<Province, $this> */
     public function province(): BelongsTo
     {
         return $this->belongsTo(Province::class, 'province_id');
     }
 
+    /** @return HasMany<District, $this> */
     public function districts(): HasMany
     {
         return $this->hasMany(District::class, 'regency_id');

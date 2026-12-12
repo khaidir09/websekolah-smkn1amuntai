@@ -15,6 +15,7 @@ class FacilityGallery extends Model
 
     protected array $fileColumns = ['photos'];
 
+    /** @return BelongsTo<Facility, $this> */
     public function facility(): BelongsTo
     {
         return $this->belongsTo(Facility::class, 'facilities_id');

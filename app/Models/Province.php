@@ -14,6 +14,7 @@ class Province extends Model
 
     protected $keyType = 'string';
 
+    /** @return HasMany<Regency, $this> */
     public function regencies(): HasMany
     {
         return $this->hasMany(Regency::class, 'province_id');

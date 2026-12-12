@@ -43,7 +43,7 @@ class OrganizationResource extends Resource
         return $schema->components([
             TextInput::make('jabatan')->label('Jabatan')->required()->maxLength(255),
             Select::make('users_id')->label('Pejabat')->required()->searchable()->preload()
-                ->relationship('user', 'name', fn (Builder $query) => $query->role([Role::Guru->value, Role::Tas->value])),
+                ->relationship('user', 'name', fn (Builder $query) => $query->scopes(['role' => [[Role::Guru->value, Role::Tas->value]]])),
         ]);
     }
 

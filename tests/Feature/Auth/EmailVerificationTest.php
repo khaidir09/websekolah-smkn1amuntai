@@ -1,7 +1,7 @@
 <?php
 
 use App\Models\User;
-use Illuminate\Auth\Notifications\VerifyEmail;
+use App\Notifications\Auth\QueuedVerifyEmail;
 use Illuminate\Support\Facades\Notification;
 
 beforeEach(fn () => config(['app.frontend_url' => 'https://www.smkn1amuntai.sch.id']));
@@ -12,7 +12,7 @@ function verificationUrlFor(User $user): string
     test()->actingAs($user)->postJson('/api/v1/auth/email/verification-notification')->assertStatus(202);
 
     $link = null;
-    Notification::assertSentTo($user, VerifyEmail::class, function ($n) use ($user, &$link) {
+    Notification::assertSentTo($user, QueuedVerifyEmail::class, function ($n) use ($user, &$link) {
         $link = $n->toMail($user)->actionUrl;
 
         return true;

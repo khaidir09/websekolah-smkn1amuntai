@@ -5,6 +5,8 @@ namespace App\Models;
 use App\Enums\Role;
 use App\Events\ContentChanged;
 use App\Models\Concerns\CleansUpFiles;
+use App\Notifications\Auth\QueuedResetPassword;
+use App\Notifications\Auth\QueuedVerifyEmail;
 use App\Support\EmployeeStats;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
@@ -15,12 +17,17 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Carbon;
 use Spatie\Permission\Traits\HasRoles;
 
 /**
  * Pengguna. Peran memakai spatie; `is_admin` dan `status` hanyalah data lama (lihat LegacyRoleMapper).
  * `status` dan `class_rooms_id` tidak mass-assignable.
  * Kolom wilayah (`*_provinces_id` dkk.) bertipe int, sedangkan kode wilayah bertipe char.
+ *
+ * @property Carbon|null $birth_date
+ * @property Carbon|null $father_birth_date
+ * @property Carbon|null $mother_birth_date
  */
 class User extends Authenticatable implements FilamentUser, MustVerifyEmail
 {
@@ -85,58 +92,80 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         };
     }
 
+    /** @return BelongsTo<Competency, $this> */
     public function competency(): BelongsTo
     {
         return $this->belongsTo(Competency::class, 'competencies_id');
     }
 
+    /** @return BelongsTo<ClassRoom, $this> */
     public function classroom(): BelongsTo
     {
         return $this->belongsTo(ClassRoom::class, 'class_rooms_id');
     }
 
+    /** @return BelongsTo<Province, $this> */
     public function originProvince(): BelongsTo
     {
         return $this->belongsTo(Province::class, 'origin_provinces_id');
     }
 
+    /** @return BelongsTo<Regency, $this> */
     public function originRegency(): BelongsTo
     {
         return $this->belongsTo(Regency::class, 'origin_regencies_id');
     }
 
+    /** @return BelongsTo<District, $this> */
     public function originDistrict(): BelongsTo
     {
         return $this->belongsTo(District::class, 'origin_districts_id');
     }
 
+    /** @return BelongsTo<Province, $this> */
     public function parentProvince(): BelongsTo
     {
         return $this->belongsTo(Province::class, 'parent_provinces_id');
     }
 
+    /** @return BelongsTo<Regency, $this> */
     public function parentRegency(): BelongsTo
     {
         return $this->belongsTo(Regency::class, 'parent_regencies_id');
     }
 
+    /** @return BelongsTo<District, $this> */
     public function parentDistrict(): BelongsTo
     {
         return $this->belongsTo(District::class, 'parent_districts_id');
     }
 
+    /** @return BelongsTo<Province, $this> */
     public function nowProvince(): BelongsTo
     {
         return $this->belongsTo(Province::class, 'now_provinces_id');
     }
 
+    /** @return BelongsTo<Regency, $this> */
     public function nowRegency(): BelongsTo
     {
         return $this->belongsTo(Regency::class, 'now_regencies_id');
     }
 
+    /** @return BelongsTo<District, $this> */
     public function nowDistrict(): BelongsTo
     {
         return $this->belongsTo(District::class, 'now_districts_id');
+    }
+
+    /** Email aktivasi/atur ulang kata sandi dikirim lewat antrean (worker `queue:work`). */
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(new QueuedResetPassword($token));
+    }
+
+    public function sendEmailVerificationNotification(): void
+    {
+        $this->notify(new QueuedVerifyEmail);
     }
 }

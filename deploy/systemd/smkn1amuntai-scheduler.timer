@@ -1,0 +1,15 @@
+# Timer systemd untuk menjalankan Laravel Scheduler setiap menit.
+# Salin ke /etc/systemd/system/smkn1amuntai-scheduler.timer lalu jalankan:
+#   sudo systemctl daemon-reload && sudo systemctl enable --now smkn1amuntai-scheduler.timer
+
+[Unit]
+Description=Jadwal Menitan Laravel Scheduler SMKN 1 Amuntai
+
+[Timer]
+OnCalendar=*-*-* *:*:00
+AccuracySec=5s
+Persistent=false
+Unit=smkn1amuntai-scheduler.service
+
+[Install]
+WantedBy=timers.target

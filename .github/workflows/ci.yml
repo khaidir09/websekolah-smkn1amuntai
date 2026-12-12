@@ -1,0 +1,156 @@
+# Alur kerja CI untuk backend Laravel 13 dan frontend Nuxt 4 SMKN 1 Amuntai.
+name: CI
+
+on:
+  push:
+    branches:
+      - master
+      - 'feat/**'
+      - 'fix/**'
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend (Laravel 13 / PHP 8.4)
+    runs-on: ubuntu-latest
+
+    services:
+      mariadb:
+        image: mariadb:12.3
+        env:
+          MARIADB_ROOT_PASSWORD: secret
+          MARIADB_DATABASE: smkn1_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mariadb-admin ping -h 127.0.0.1 -uroot -psecret --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - name: Checkout kode sumber
+        uses: actions/checkout@v4
+
+      - name: Pasang PHP 8.4 beserta ekstensi wajib
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_mysql, zip, gd, intl
+          tools: composer:v2
+          coverage: none
+
+      # Klien CLI `mariadb` diperlukan oleh Laravel MariaDbSchemaState untuk
+      # memuat database/schema/mariadb-schema.dump saat pengujian Pest berjalan.
+      - name: Pasang mariadb-client untuk pemuatan skema pengujian
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends mariadb-client
+
+      - name: Ambil lokasi direktori cache Composer
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache paket Composer
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
+          restore-keys: ${{ runner.os }}-composer-
+
+      - name: Pasang dependensi Composer
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Audit kerentanan dependensi Composer
+        run: composer audit --no-interaction
+
+      - name: Periksa format kode (Laravel Pint)
+        run: vendor/bin/pint --test
+
+      # Konfigurasi phpstan.neon dan paket Larastan disiapkan di root repositori.
+      - name: Analisis statis (PHPStan / Larastan)
+        run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+
+      - name: Siapkan .env untuk pengujian Pest
+        run: |
+          cp .env.example .env
+          php artisan key:generate --no-interaction
+
+      - name: Jalankan rangkaian tes Pest
+        env:
+          DB_CONNECTION: mariadb
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: smkn1_test
+          DB_USERNAME: root
+          DB_PASSWORD: secret
+        run: vendor/bin/pest
+
+  frontend:
+    name: Frontend (Nuxt 4 / Node 22)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - name: Checkout kode sumber
+        uses: actions/checkout@v4
+
+      # Sesuaikan versi mayor pnpm dengan pnpm-lock.yaml repositori.
+      - name: Siapkan pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
+      - name: Siapkan Node.js 22 dengan cache pnpm
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+
+      - name: Pasang dependensi frontend
+        run: pnpm install --frozen-lockfile
+
+      - name: Pemeriksaan tipe TypeScript
+        run: pnpm typecheck
+
+      - name: Jalankan unit test (Vitest)
+        run: pnpm test
+
+      - name: Bangun bundel produksi Nuxt
+        run: pnpm build
+
+      # Jalankan E2E Playwright di container resmi (sesuai frontend/run-e2e.sh).
+      # PENTING: versi tag image (v1.65.2-noble) HARUS selalu sama persis dengan versi
+      # `@playwright/test` di frontend/package.json dan frontend/pnpm-lock.yaml.
+      - name: Jalankan tes E2E (Playwright)
+        env:
+          CI: 'true'
+        run: |
+          docker run --rm --network host --ipc host \
+            -v "$PWD":/work -w /work \
+            -u "$(id -u):$(id -g)" \
+            -e HOME=/tmp \
+            -e CI=true \
+            mcr.microsoft.com/playwright:v1.65.2-noble \
+            node node_modules/@playwright/test/cli.js test --reporter=github,html
+
+      - name: Unggah laporan dan trace Playwright saat gagal
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            frontend/playwright-report/
+            frontend/test-results/
+          if-no-files-found: ignore
+          retention-days: 7

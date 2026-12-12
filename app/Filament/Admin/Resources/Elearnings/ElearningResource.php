@@ -45,7 +45,7 @@ class ElearningResource extends Resource
         return $schema->components([
             TextInput::make('judul_materi')->label('Judul materi')->required()->columnSpanFull(),
             Select::make('users_id')->label('Guru')->required()->searchable()->preload()
-                ->relationship('user', 'name', fn (Builder $query) => $query->role(Role::Guru->value)),
+                ->relationship('user', 'name', fn (Builder $query) => $query->scopes(['role' => [Role::Guru->value]])),
             Select::make('courses_id')->label('Mata pelajaran')->relationship('course', 'name')->required()->searchable()->preload(),
             Select::make('class')->label('Kelas')->required()->options(['10' => 'X', '11' => 'XI', '12' => 'XII']),
             Select::make('competencies_id')->label('Program keahlian')->relationship('competency', 'name')->required()->preload(),

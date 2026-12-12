@@ -17,9 +17,10 @@ class LegacyAwareUserProvider extends EloquentUserProvider
     public function validateCredentials(Authenticatable $user, #[\SensitiveParameter] array $credentials): bool
     {
         $plain = $credentials['password'] ?? null;
-        $hash = $user->getAuthPassword();
+        // Kolom password bisa NULL di data lama walaupun kontraknya string.
+        $hash = (string) $user->getAuthPassword();
 
-        if ($plain === null || $plain === '' || $hash === null) {
+        if ($plain === null || $plain === '' || $hash === '') {
             return false;
         }
 

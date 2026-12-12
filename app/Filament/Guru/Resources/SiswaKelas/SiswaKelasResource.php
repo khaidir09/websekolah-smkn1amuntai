@@ -67,7 +67,7 @@ class SiswaKelasResource extends Resource
         $classRoomId = auth()->user()?->class_rooms_id;
 
         return parent::getEloquentQuery()
-            ->role(Role::Siswa->value)
+            ->scopes(['role' => [Role::Siswa->value]])
             ->when($classRoomId === null, fn (Builder $q) => $q->whereRaw('1 = 0'))
             ->where('class_rooms_id', $classRoomId);
     }

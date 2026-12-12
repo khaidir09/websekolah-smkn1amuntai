@@ -13,6 +13,7 @@ class Organization extends Model
 
     protected $fillable = ['jabatan', 'users_id'];
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'users_id');

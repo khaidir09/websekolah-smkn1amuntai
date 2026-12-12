@@ -12,6 +12,7 @@ class VideoItem extends Model
 
     protected $fillable = ['name', 'videos', 'video_categories_id'];
 
+    /** @return BelongsTo<VideoCategory, $this> */
     public function videoCategory(): BelongsTo
     {
         return $this->belongsTo(VideoCategory::class, 'video_categories_id');
