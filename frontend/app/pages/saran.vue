@@ -53,43 +53,65 @@ async function submit() {
 
 <template>
   <div>
-    <PageHeader title="Keluhan & Saran" />
-    <div class="container-page grid gap-10 py-12 lg:grid-cols-2">
-      <div class="space-y-4 text-slate-700">
-        <p>Terima kasih telah memberi kami kesempatan untuk melayani Anda dengan lebih baik.</p>
-        <p>Silakan tinggalkan saran atau keluhan Anda kepada SMK Negeri 1 Amuntai. Pendapat Anda sangat penting bagi kami.</p>
-        <p>Mohon cantumkan nomor HP/WA Anda agar kami bisa menanggapinya.</p>
-      </div>
-      <div class="card p-6">
-        <div v-if="status === 'sent'" class="rounded-lg bg-green-50 p-4 text-green-800" role="status">
-          Terima kasih, saran Anda sudah kami terima.
-          <button type="button" class="mt-2 block text-sm underline" @click="status = 'idle'">Kirim saran lain</button>
+    <PageHeader title="Keluhan & Saran" subtitle="Sampaikan masukan Anda untuk peningkatan layanan SMK Negeri 1 Amuntai." />
+    <div class="container-page section-pad grid items-start gap-8 lg:grid-cols-2 lg:gap-12">
+      <div class="space-y-6">
+        <div class="space-y-4 leading-relaxed text-ink-secondary">
+          <p>Terima kasih telah memberi kami kesempatan untuk melayani Anda dengan lebih baik.</p>
+          <p>Silakan tinggalkan saran atau keluhan Anda kepada SMK Negeri 1 Amuntai. Pendapat Anda sangat penting bagi kami.</p>
+          <p>Mohon cantumkan nomor HP/WA Anda agar kami bisa menanggapinya.</p>
         </div>
+        <div class="card bg-surface-subtle p-5">
+          <h2 class="text-base font-bold text-brand-800">Kontak Sekolah</h2>
+          <dl class="mt-3 space-y-2 text-sm text-ink-secondary">
+            <div>
+              <dt class="text-ink-muted">Alamat</dt>
+              <dd class="mt-0.5 font-medium text-ink">{{ school.address }}</dd>
+            </div>
+            <div>
+              <dt class="text-ink-muted">Telp/Fax</dt>
+              <dd class="mt-0.5 font-medium text-ink tabular-nums">{{ school.phone }}</dd>
+            </div>
+            <div>
+              <dt class="text-ink-muted">Email</dt>
+              <dd class="mt-0.5">
+                <a :href="`mailto:${school.email}`" class="font-medium text-brand-700 underline hover:text-brand-800">{{ school.email }}</a>
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+
+      <div class="card border-t-4 border-t-brand-700 p-6 sm:p-8">
+        <FormAlert v-if="status === 'sent'" type="success">
+          <p>Terima kasih, saran Anda sudah kami terima.</p>
+          <button type="button" class="mt-2 inline-flex min-h-9 cursor-pointer items-center text-sm font-medium underline" @click="status = 'idle'">Kirim saran lain</button>
+        </FormAlert>
         <form v-else class="space-y-5" novalidate @submit.prevent="submit">
           <div>
-            <label for="saran-nama" class="mb-1 block text-sm font-medium">Nama</label>
+            <label for="saran-nama" class="mb-1.5 block text-sm font-medium text-ink">Nama</label>
             <input id="saran-nama" v-model="form.name" type="text" name="name" required maxlength="191" autocomplete="name" class="input" :aria-invalid="!!errors.name" aria-describedby="saran-nama-err">
-            <p v-if="errors.name" id="saran-nama-err" class="mt-1 text-sm text-red-600">{{ errors.name[0] }}</p>
+            <p v-if="errors.name" id="saran-nama-err" class="mt-1.5 text-sm text-red-700">{{ errors.name[0] }}</p>
           </div>
           <div>
-            <label for="saran-hp" class="mb-1 block text-sm font-medium">Nomor HP / WA</label>
+            <label for="saran-hp" class="mb-1.5 block text-sm font-medium text-ink">Nomor HP / WA</label>
             <input id="saran-hp" v-model="form.phone_number" type="tel" name="phone_number" inputmode="tel" maxlength="20" autocomplete="tel" class="input" :disabled="noPhone" :required="!noPhone" :aria-invalid="!!errors.phone_number" aria-describedby="saran-hp-err">
-            <label class="mt-2 flex items-center gap-2 text-sm">
-              <input v-model="noPhone" type="checkbox" class="size-4">
-              Tidak bersedia mencantumkan nomor
+            <label class="mt-1.5 inline-flex min-h-11 cursor-pointer items-center gap-2.5 text-sm text-ink-secondary">
+              <input v-model="noPhone" type="checkbox" class="size-4.5 rounded accent-brand-700">
+              <span>Tidak bersedia mencantumkan nomor</span>
             </label>
-            <p v-if="errors.phone_number" id="saran-hp-err" class="mt-1 text-sm text-red-600">{{ errors.phone_number[0] }}</p>
+            <p v-if="errors.phone_number" id="saran-hp-err" class="mt-1 text-sm text-red-700">{{ errors.phone_number[0] }}</p>
           </div>
           <div>
-            <label for="saran-isi" class="mb-1 block text-sm font-medium">Keluhan / Saran</label>
+            <label for="saran-isi" class="mb-1.5 block text-sm font-medium text-ink">Keluhan / Saran</label>
             <textarea id="saran-isi" v-model="form.saran" name="saran" required maxlength="5000" rows="6" class="input" :aria-invalid="!!errors.saran" aria-describedby="saran-isi-err" />
-            <p v-if="errors.saran" id="saran-isi-err" class="mt-1 text-sm text-red-600">{{ errors.saran[0] }}</p>
+            <p v-if="errors.saran" id="saran-isi-err" class="mt-1.5 text-sm text-red-700">{{ errors.saran[0] }}</p>
           </div>
           <ClientOnly v-if="siteKey">
             <TurnstileWidget ref="turnstile" v-model="form.turnstile_token" :site-key="siteKey" />
           </ClientOnly>
-          <p v-if="errors.turnstile_token" class="text-sm text-red-600">{{ errors.turnstile_token[0] }}</p>
-          <p v-if="message" class="rounded-lg bg-red-50 p-3 text-sm text-red-700" role="alert">{{ message }}</p>
+          <p v-if="errors.turnstile_token" class="text-sm text-red-700">{{ errors.turnstile_token[0] }}</p>
+          <FormAlert v-if="message" type="error">{{ message }}</FormAlert>
           <button type="submit" class="btn-primary w-full" :disabled="status === 'sending' || (!!siteKey && !form.turnstile_token)">
             {{ status === 'sending' ? 'Mengirim…' : 'Kirim' }}
           </button>

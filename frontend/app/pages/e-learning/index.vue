@@ -30,13 +30,21 @@ usePageSeo({ title: 'E-Learning', description: 'Materi pembelajaran daring (e-le
 <template>
   <div>
     <PageHeader title="E-Learning" subtitle="Masuk dengan akun siswa untuk membuka materi." />
-    <div class="container-page py-12">
-      <div v-if="groups.length" class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+    <div class="container-page section-pad">
+      <div v-if="groups.length" class="grid items-start gap-6 md:grid-cols-2 lg:grid-cols-3">
         <section v-for="group in groups" :key="group.key" class="card">
-          <h2 class="bg-brand-700 px-5 py-3 font-bold text-white">{{ group.title }}</h2>
-          <ul class="divide-y divide-slate-100">
+          <h2 class="bg-brand-800 px-5 py-3.5 text-base font-bold text-white">{{ group.title }}</h2>
+          <ul class="divide-y divide-border">
             <li v-for="course in group.items" :key="course.id">
-              <NuxtLink :to="`/e-learning/${course.id}`" class="block px-5 py-2.5 text-sm hover:bg-brand-50 hover:text-brand-700">{{ course.name }}</NuxtLink>
+              <NuxtLink
+                :to="`/e-learning/${course.id}`"
+                class="group flex min-h-11 items-center justify-between gap-2 px-5 py-2.5 text-sm font-medium text-ink-secondary transition-colors hover:bg-brand-50 hover:text-brand-700"
+              >
+                <span>{{ course.name }}</span>
+                <svg class="size-4 shrink-0 text-ink-muted transition-colors group-hover:text-brand-700" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                  <path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 0 1 .02-1.06L11.168 10 7.23 6.29a.75.75 0 1 1 1.04-1.08l4.5 4.25a.75.75 0 0 1 0 1.08l-4.5 4.25a.75.75 0 0 1-1.06-.02Z" clip-rule="evenodd" />
+                </svg>
+              </NuxtLink>
             </li>
           </ul>
         </section>

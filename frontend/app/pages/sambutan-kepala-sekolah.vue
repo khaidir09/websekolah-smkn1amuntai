@@ -9,9 +9,21 @@ usePageSeo(() => ({ title: 'Sambutan Kepala Sekolah', description: stripHtml(pag
 <template>
   <div>
     <PageHeader title="Sambutan Kepala Sekolah" />
-    <div class="container-page grid gap-10 py-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-      <img v-if="page?.photo_url" :src="page.photo_url" alt="Kepala SMK Negeri 1 Amuntai" width="480" height="600" class="mx-auto w-full max-w-md rounded-2xl bg-slate-100 object-cover">
-      <ProseHtml v-if="page?.sambutan" :html="page.sambutan" />
+    <div class="container-page section-pad">
+      <div v-if="page?.sambutan" class="grid items-start gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-12">
+        <figure v-if="page.photo_url" class="mx-auto w-full max-w-sm">
+          <img
+            :src="page.photo_url"
+            alt="Kepala SMK Negeri 1 Amuntai"
+            width="480"
+            height="600"
+            class="aspect-[4/5] w-full rounded-(--radius-media) border border-border bg-surface-subtle object-cover shadow-(--shadow-card)"
+          >
+        </figure>
+        <div class="max-w-prose">
+          <ProseHtml :html="page.sambutan" />
+        </div>
+      </div>
       <EmptyState v-else />
     </div>
   </div>

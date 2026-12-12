@@ -41,20 +41,20 @@ const sections = computed(() => {
 
 <template>
   <div class="space-y-6">
-    <h1 class="text-2xl font-bold text-brand-700">Informasi Pribadi</h1>
+    <h1 class="page-heading">Informasi Pribadi</h1>
     <FormAlert type="info">
       Data ini dikelola oleh sekolah dan hanya bisa dilihat. Bila ada yang salah, hubungi wali kelas atau tata usaha.
     </FormAlert>
-    <p v-if="status === 'pending'" class="text-slate-500" role="status">Memuat…</p>
+    <LoadingState v-if="status === 'pending'" label="Memuat informasi pribadi…" />
     <FormAlert v-else-if="error" type="error">
-      Data tidak bisa dimuat. <button type="button" class="underline" @click="refresh()">Coba lagi</button>
+      Data tidak bisa dimuat. <button type="button" class="font-medium underline" @click="refresh()">Coba lagi</button>
     </FormAlert>
     <section v-for="section in sections" :key="section.title" class="card">
-      <h2 class="border-b border-slate-200 bg-slate-50 px-5 py-3 font-bold">{{ section.title }}</h2>
-      <dl class="grid gap-x-6 gap-y-3 p-5 text-sm sm:grid-cols-2">
+      <h2 class="border-b border-border bg-surface-subtle px-5 py-3.5 text-base font-bold text-ink">{{ section.title }}</h2>
+      <dl class="grid gap-x-6 gap-y-3.5 p-5 text-sm sm:grid-cols-2">
         <div v-for="[label, value] in section.rows" :key="label" class="min-w-0">
-          <dt class="text-slate-500">{{ label }}</dt>
-          <dd class="font-medium break-words">{{ value || '-' }}</dd>
+          <dt class="text-ink-muted">{{ label }}</dt>
+          <dd class="mt-0.5 font-medium break-words text-ink tabular-nums">{{ value || '-' }}</dd>
         </div>
       </dl>
     </section>

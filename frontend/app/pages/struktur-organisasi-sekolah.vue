@@ -9,7 +9,7 @@ usePageSeo({ title: 'Struktur Organisasi Sekolah', description: 'Susunan pimpina
 <template>
   <div>
     <PageHeader title="Struktur Organisasi Sekolah" />
-    <div class="container-page py-12">
+    <div class="container-page section-pad">
       <div v-if="items.length" class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         <PersonCard v-for="item in items" :key="item.id" :name="item.person?.name || '-'" :avatar-url="item.person?.avatar_url ?? null" :caption="item.jabatan" />
       </div>

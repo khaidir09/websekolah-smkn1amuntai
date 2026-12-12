@@ -9,12 +9,14 @@ usePageSeo({ title: 'Tata Tertib Sekolah', description: 'Dokumen tata tertib sis
 <template>
   <div>
     <PageHeader title="Tata Tertib Sekolah" />
-    <div class="container-page py-12">
+    <div class="container-page section-pad">
       <template v-if="page?.document_url">
-        <div class="mb-4 text-center">
+        <div class="mb-6 text-center">
           <a :href="page.document_url" target="_blank" rel="noopener" class="btn-primary">Unduh Dokumen Tata Tertib</a>
         </div>
-        <iframe :src="page.document_url" title="Dokumen tata tertib sekolah" class="h-[80vh] w-full rounded-xl border border-slate-200" loading="lazy" />
+        <div class="overflow-hidden rounded-(--radius-card) border border-border bg-surface-subtle shadow-(--shadow-card)">
+          <iframe :src="page.document_url" title="Dokumen tata tertib sekolah" class="h-[75vh] w-full border-0 sm:h-[80vh]" loading="lazy" />
+        </div>
       </template>
       <EmptyState v-else />
     </div>

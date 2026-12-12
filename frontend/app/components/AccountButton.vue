@@ -10,7 +10,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <a v-if="user && isExternal(home)" :href="home" class="btn-primary mt-3 w-full lg:mt-0 lg:w-auto lg:px-6">Panel Saya</a>
-  <NuxtLink v-else-if="user" :to="home" class="btn-primary mt-3 w-full lg:mt-0 lg:w-auto lg:px-6">Akun Saya</NuxtLink>
-  <NuxtLink v-else to="/login" class="btn-primary mt-3 w-full lg:mt-0 lg:w-auto lg:px-8">Masuk</NuxtLink>
+  <a v-if="user && isExternal(home)" :href="home" class="btn-primary w-full lg:w-auto lg:px-6">Panel Saya</a>
+  <NuxtLink v-else-if="user" :to="home" class="btn-primary w-full lg:w-auto lg:px-6">Akun Saya</NuxtLink>
+  <NuxtLink v-else to="/login" class="btn-primary w-full lg:w-auto lg:px-7">Masuk</NuxtLink>
 </template>

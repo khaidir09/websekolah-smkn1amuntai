@@ -58,7 +58,7 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="space-y-6">
-    <h1 class="text-2xl font-bold text-brand-700">Foto Profil</h1>
+    <h1 class="page-heading">Foto Profil</h1>
     <section class="card p-5 sm:p-6">
       <div class="flex flex-col items-center gap-6 sm:flex-row sm:items-start">
         <img
@@ -66,15 +66,23 @@ onBeforeUnmount(() => {
           alt="Foto profil"
           width="160"
           height="160"
-          class="size-40 shrink-0 rounded-full border border-slate-200 bg-slate-100 object-cover"
+          class="size-36 shrink-0 rounded-full bg-surface-subtle object-cover ring-4 ring-brand-100 sm:size-40"
           data-testid="avatar-preview"
         >
         <form class="w-full space-y-4" @submit.prevent="save">
           <FormAlert v-if="message" :type="message.type">{{ message.text }}</FormAlert>
           <div>
-            <label for="avatar-file" class="mb-1 block text-sm font-medium">Pilih foto</label>
-            <input id="avatar-file" type="file" name="photo" accept="image/jpeg,image/png,image/webp" class="block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-brand-50 file:px-4 file:py-2 file:text-brand-700" aria-describedby="avatar-hint" @change="onChange">
-            <p id="avatar-hint" class="mt-1 text-sm text-slate-500">JPG, PNG, atau WebP, maksimal 2 MB.</p>
+            <label for="avatar-file" class="mb-1.5 block text-sm font-medium text-ink">Pilih foto</label>
+            <input
+              id="avatar-file"
+              type="file"
+              name="photo"
+              accept="image/jpeg,image/png,image/webp"
+              class="block min-h-11 w-full rounded-(--radius-control) border border-dashed border-border bg-surface-subtle p-1.5 text-sm text-ink-secondary file:mr-3 file:min-h-9 file:cursor-pointer file:rounded-(--radius-control) file:border-0 file:bg-brand-50 file:px-4 file:py-2 file:text-sm file:font-medium file:text-brand-700 hover:file:bg-brand-100"
+              aria-describedby="avatar-hint"
+              @change="onChange"
+            >
+            <p id="avatar-hint" class="mt-1.5 text-sm text-ink-muted">JPG, PNG, atau WebP, maksimal 2 MB.</p>
           </div>
           <button type="submit" class="btn-primary w-full sm:w-auto" :disabled="!file || saving">{{ saving ? 'Mengunggah…' : 'Simpan foto' }}</button>
         </form>

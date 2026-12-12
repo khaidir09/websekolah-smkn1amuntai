@@ -34,13 +34,26 @@ onBeforeUnmount(stop)
       </div>
     </div>
     <template v-if="items.length > 1">
-      <button type="button" class="carousel-btn left-2" aria-label="Sebelumnya" @click="scroll(-1)">‹</button>
-      <button type="button" class="carousel-btn right-2" aria-label="Berikutnya" @click="scroll(1)">›</button>
+      <button
+        type="button"
+        class="absolute top-1/2 left-2 z-10 inline-flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-border bg-surface/95 text-brand-700 shadow-md transition-colors hover:bg-brand-50 sm:left-3"
+        aria-label="Sebelumnya"
+        @click="scroll(-1)"
+      >
+        <svg class="size-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" d="M12.79 5.23a.75.75 0 0 1-.02 1.06L8.832 10l3.938 3.71a.75.75 0 1 1-1.04 1.08l-4.5-4.25a.75.75 0 0 1 0-1.08l4.5-4.25a.75.75 0 0 1 1.06.02Z" clip-rule="evenodd" />
+        </svg>
+      </button>
+      <button
+        type="button"
+        class="absolute top-1/2 right-2 z-10 inline-flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-border bg-surface/95 text-brand-700 shadow-md transition-colors hover:bg-brand-50 sm:right-3"
+        aria-label="Berikutnya"
+        @click="scroll(1)"
+      >
+        <svg class="size-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 0 1 .02-1.06L11.168 10 7.23 6.29a.75.75 0 1 1 1.04-1.08l4.5 4.25a.75.75 0 0 1 0 1.08l-4.5 4.25a.75.75 0 0 1-1.06-.02Z" clip-rule="evenodd" />
+        </svg>
+      </button>
     </template>
   </div>
 </template>
-
-<style scoped>
-@reference '~/assets/css/main.css';
-.carousel-btn { @apply absolute top-1/2 z-10 flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-2xl leading-none text-brand-700 shadow hover:bg-white; }
-</style>

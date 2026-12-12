@@ -1,7 +1,7 @@
 <template>
   <div class="flex min-h-screen flex-col">
     <AppHeader />
-    <main id="konten" class="flex-1">
+    <main id="konten" class="flex flex-1 flex-col">
       <slot />
     </main>
     <AppFooter />
