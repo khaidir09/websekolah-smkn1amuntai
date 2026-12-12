@@ -25,6 +25,7 @@ return [
     'sim' => [
         'student_stats_url' => env('SIM_STUDENT_STATS_URL', 'https://sim.smkn1amuntai.sch.id/api/index.php?action=statistik_murid_publik'),
         'employee_stats_url' => env('SIM_EMPLOYEE_STATS_URL', 'https://sim.smkn1amuntai.sch.id/api/index.php?action=statistik_gtk_publik'),
+        'employee_list_url' => env('SIM_EMPLOYEE_LIST_URL', 'https://sim.smkn1amuntai.sch.id/api/index.php?action=daftar_gtk_publik'),
     ],
 
     'turnstile' => [

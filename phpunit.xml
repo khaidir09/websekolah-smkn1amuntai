@@ -39,5 +39,6 @@
         <env name="NIGHTWATCH_ENABLED" value="false"/>
         <env name="SIM_STUDENT_STATS_URL" value=""/>
         <env name="SIM_EMPLOYEE_STATS_URL" value=""/>
+        <env name="SIM_EMPLOYEE_LIST_URL" value=""/>
     </php>
 </phpunit>
