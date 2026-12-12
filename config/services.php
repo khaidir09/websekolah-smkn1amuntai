@@ -21,6 +21,11 @@ return [
         'purge_token' => env('FRONTEND_PURGE_TOKEN'),
     ],
 
+    // Statistik peserta didik aktif untuk beranda (JSON publik dari SIM sekolah). Kosong = pakai isian manual.
+    'sim' => [
+        'student_stats_url' => env('SIM_STUDENT_STATS_URL', 'https://sim.smkn1amuntai.sch.id/api/index.php?action=statistik_murid_publik'),
+    ],
+
     'turnstile' => [
         'site_key' => env('TURNSTILE_SITE_KEY'),
         'secret' => env('TURNSTILE_SECRET_KEY'),

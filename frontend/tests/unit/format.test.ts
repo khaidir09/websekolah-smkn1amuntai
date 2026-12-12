@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import { formatCalendarDate, formatDate, pageFromQuery, safeYoutubeEmbed, stripHtml, truncate, whatsappLink } from '~/utils/format'
-import { groupStudents } from '~/utils/students'
 import { isActivePath } from '~/utils/navigation'
 import { canonicalSlug, slugify } from '../../shared/utils/slug'
 
@@ -59,15 +58,6 @@ describe('format', () => {
     expect(stripHtml('<p>Halo&nbsp;<b>dunia</b></p>')).toBe('Halo dunia')
     expect(truncate('a'.repeat(200), 10)).toBe(`${'a'.repeat(9)}…`)
     expect(truncate('pendek')).toBe('pendek')
-  })
-})
-
-describe('groupStudents', () => {
-  it('menjumlah per tingkat dengan label lama', () => {
-    const grades = groupStudents({ x_mm: 30, x_tkj: 20, xi_mm: 5, xii_fkk: 7 })
-    expect(grades.map(g => [g.title, g.total])).toEqual([['Kelas X', 50], ['Kelas XI', 5], ['Kelas XII', 7]])
-    expect(grades[0]!.rows[0]).toEqual({ label: 'DKV', value: 30 })
-    expect(grades[1]!.rows[0]).toEqual({ label: 'Multimedia', value: 5 })
   })
 })
 

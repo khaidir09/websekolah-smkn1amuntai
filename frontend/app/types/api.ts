@@ -83,7 +83,7 @@ export interface Home {
   informations: Information[]
   news: News[]
   achievements: Achievement[]
-  students: { total: number, by_class: Record<string, number> } | null
+  students: StudentStats | null
   employees: { guru: EmployeeGroupStats, tas: EmployeeGroupStats }
 }
 
@@ -132,3 +132,10 @@ export interface DownloadItem { id: number, name: string, extension: string | nu
 
 /** Error validasi Laravel 422. */
 export interface ValidationErrorBody { message?: string, errors?: Record<string, string[]> }
+
+/** Peserta didik aktif per tingkat dan jurusan (dari API SIM, atau isian manual bila SIM belum pernah tersedia). */
+export interface StudentStats {
+  total: number
+  updated_at: string | null
+  grades: Array<{ grade: string, total: number, majors: Array<{ label: string, total: number }> }>
+}
