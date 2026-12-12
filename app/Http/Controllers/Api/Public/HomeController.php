@@ -21,7 +21,7 @@ use App\Support\StudentStats;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Str;
 
-/** Semua data beranda dalam satu respons (maksimal 7 query saat cache dingin). */
+/** Semua data beranda dalam satu respons (maksimal 6 query saat cache dingin dan API SIM tersedia). */
 class HomeController
 {
     public function __invoke(): JsonResponse
