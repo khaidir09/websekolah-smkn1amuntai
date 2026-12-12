@@ -4,9 +4,7 @@ namespace App\Support;
 
 use App\Models\TotalStudent;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
-use Throwable;
 
 /**
  * Jumlah peserta didik aktif per tingkat dan jurusan untuk beranda.
@@ -53,16 +51,8 @@ class StudentStats
 
     private static function fromApi(): ?array
     {
-        $url = config('services.sim.student_stats_url');
-        if (blank($url)) {
-            return null;
-        }
-
-        try {
-            $json = Http::timeout(5)->connectTimeout(3)->acceptJson()->get($url)->throw()->json();
-        } catch (Throwable $e) {
-            Log::warning('Statistik siswa SIM gagal diambil: '.$e->getMessage());
-
+        $json = SimApi::get(config('services.sim.student_stats_url'), 'siswa');
+        if ($json === null) {
             return null;
         }
 

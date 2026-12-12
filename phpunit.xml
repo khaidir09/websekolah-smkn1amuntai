@@ -37,5 +37,7 @@
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
+        <env name="SIM_STUDENT_STATS_URL" value=""/>
+        <env name="SIM_EMPLOYEE_STATS_URL" value=""/>
     </php>
 </phpunit>

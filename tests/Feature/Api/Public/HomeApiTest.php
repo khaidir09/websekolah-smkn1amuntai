@@ -23,9 +23,29 @@ const SIM_STATS = [
     ],
 ];
 
+const SIM_GTK = [
+    'total' => 12,
+    'diperbarui' => '2026-12-12T12:05:15+08:00',
+    'kelompok' => [
+        ['kelompok' => 'GURU', 'label' => 'Guru', 'total' => 9, 'status' => [
+            ['kode' => 'PNS', 'label' => 'PNS', 'total' => 7], ['kode' => 'PPPK', 'label' => 'PPPK', 'total' => 2],
+            ['kode' => 'KONTRAK_PROVINSI', 'label' => 'Kontrak Provinsi', 'total' => 0], ['kode' => 'HONOR_SEKOLAH', 'label' => 'Honor Sekolah', 'total' => 0],
+        ]],
+        ['kelompok' => 'TAS', 'label' => 'TAS', 'total' => 3, 'status' => [['kode' => 'PNS', 'label' => 'PNS', 'total' => 3]]],
+    ],
+];
+
 beforeEach(function () {
-    config(['services.sim.student_stats_url' => 'https://sim.test/stats']);
+    config([
+        'services.sim.student_stats_url' => 'https://sim.test/stats',
+        'services.sim.employee_stats_url' => 'https://sim.test/gtk',
+    ]);
 });
+
+function fakeSim(): void
+{
+    Http::fake(['sim.test/stats' => Http::response(SIM_STATS), 'sim.test/gtk' => Http::response(SIM_GTK)]);
+}
 
 function seedHome(): void
 {
@@ -53,7 +73,7 @@ function seedHome(): void
 
 it('returns every home section with limits', function () {
     seedHome();
-    Http::fake(['sim.test/*' => Http::response(SIM_STATS)]);
+    fakeSim();
 
     $this->getJson('/api/v1/home')->assertOk()
         ->assertJsonCount(1, 'data.banners')
@@ -67,49 +87,63 @@ it('returns every home section with limits', function () {
         ->assertJsonPath('data.students.updated_at', '2026-12-12T11:36:52+08:00')
         ->assertJsonPath('data.students.grades.0', ['grade' => 'X', 'total' => 20, 'majors' => [['label' => 'Tek. Farmasi', 'total' => 12], ['label' => 'DKV', 'total' => 8]]])
         ->assertJsonPath('data.students.grades.1.majors.0.label', 'Manajemen Perkantoran')
-        ->assertJsonPath('data.employees.guru.total', 4)
-        ->assertJsonPath('data.employees.guru.by_status', ['PNS' => 2, 'PPPK' => 1, 'Kontrak Provinsi' => 0, 'Honor Sekolah' => 0, 'Lainnya' => 1])
-        ->assertJsonPath('data.employees.tas.total', 1)
-        ->assertJsonPath('data.employees.tas.by_status.Honor Sekolah', 1)
+        ->assertJsonPath('data.employees.guru.total', 9)
+        ->assertJsonPath('data.employees.guru.by_status', ['PNS' => 7, 'PPPK' => 2, 'Kontrak Provinsi' => 0, 'Honor Sekolah' => 0])
+        ->assertJsonPath('data.employees.tas', ['total' => 3, 'by_status' => ['PNS' => 3]])
         ->assertJsonMissingPath('data.news.0.description');
 });
 
-it('runs at most 7 queries on a cold cache', function () {
+it('runs at most 6 queries on a cold cache', function () {
     seedHome();
-    Http::fake(['sim.test/*' => Http::response(SIM_STATS)]);
+    fakeSim();
     EmployeeStats::forget();
     StudentStats::forget();
 
     DB::enableQueryLog();
     $this->getJson('/api/v1/home')->assertOk();
-    expect(DB::getQueryLog())->toHaveCount(7);
+    expect(DB::getQueryLog())->toHaveCount(6);
 });
 
 it('caches the SIM statistics', function () {
-    Http::fake(['sim.test/*' => Http::response(SIM_STATS)]);
+    fakeSim();
 
-    $this->getJson('/api/v1/home')->assertJsonPath('data.students.total', 30);
-    $this->getJson('/api/v1/home')->assertJsonPath('data.students.total', 30);
-    Http::assertSentCount(1);
-});
-
-it('keeps the last good SIM statistics when the API fails', function () {
-    Http::fakeSequence('sim.test/*')->push(SIM_STATS)->push('error', 500);
-
-    $this->getJson('/api/v1/home')->assertJsonPath('data.students.total', 30);
-    StudentStats::forget();
-    $this->getJson('/api/v1/home')->assertJsonPath('data.students.total', 30);
+    $this->getJson('/api/v1/home')->assertJsonPath('data.students.total', 30)->assertJsonPath('data.employees.guru.total', 9);
+    $this->getJson('/api/v1/home')->assertJsonPath('data.students.total', 30)->assertJsonPath('data.employees.guru.total', 9);
     Http::assertSentCount(2);
 });
 
-it('falls back to the manual statistics when SIM never answered', function () {
+it('keeps the last good SIM statistics when the API fails', function () {
+    Http::fake([
+        'sim.test/stats' => Http::sequence()->push(SIM_STATS)->push('error', 500),
+        'sim.test/gtk' => Http::sequence()->push(SIM_GTK)->push('error', 500),
+    ]);
+
+    $this->getJson('/api/v1/home')->assertJsonPath('data.students.total', 30)->assertJsonPath('data.employees.guru.total', 9);
+    StudentStats::forget();
+    EmployeeStats::forget();
+    $this->getJson('/api/v1/home')->assertJsonPath('data.students.total', 30)->assertJsonPath('data.employees.guru.total', 9);
+    Http::assertSentCount(4);
+});
+
+it('falls back to local data when SIM never answered', function () {
     seedHome();
     Http::fake(['sim.test/*' => Http::response('error', 500)]);
 
     $this->getJson('/api/v1/home')->assertOk()
         ->assertJsonPath('data.students.total', 180)
         ->assertJsonPath('data.students.updated_at', null)
-        ->assertJsonPath('data.students.grades.0.majors.0', ['label' => 'DKV', 'total' => 10]);
+        ->assertJsonPath('data.students.grades.0.majors.0', ['label' => 'DKV', 'total' => 10])
+        ->assertJsonPath('data.employees.guru.total', 4)
+        ->assertJsonPath('data.employees.guru.by_status', ['PNS' => 2, 'PPPK' => 1, 'Kontrak Provinsi' => 0, 'Honor Sekolah' => 0, 'Lainnya' => 1])
+        ->assertJsonPath('data.employees.tas.total', 1)
+        ->assertJsonPath('data.employees.tas.by_status.Honor Sekolah', 1);
+});
+
+it('ignores an unknown GTK response shape', function () {
+    seedHome();
+    Http::fake(['sim.test/stats' => Http::response(SIM_STATS), 'sim.test/gtk' => Http::response(['kelompok' => [['kelompok' => 'GURU', 'total' => 1]]])]);
+
+    $this->getJson('/api/v1/home')->assertJsonPath('data.employees.guru.total', 4);
 });
 
 it('serves an empty home without errors', function () {
