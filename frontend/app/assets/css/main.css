@@ -4,46 +4,127 @@
 @import 'tailwindcss';
 
 @theme {
+  /* Tipografi */
   --font-sans: 'Ubuntu', ui-sans-serif, system-ui, sans-serif;
+
+  /* Identitas merek SMK Negeri 1 Amuntai */
   --color-brand-50: #eef5ff;
   --color-brand-100: #d9e8ff;
+  --color-brand-200: #b8d3ff;
   --color-brand-600: #0060d6;
   --color-brand-700: #004fb3;
   --color-brand-800: #003f8f;
   --color-brand-900: #002e69;
+
+  /* Aksen emas/kuning sekolah (accent-700 dipergelap ke #855300 agar >= 5.8:1 di atas brand-50) */
+  --color-accent-100: #fff3d6;
   --color-accent-400: #ffb830;
   --color-accent-500: #ffa600;
-  --color-accent-700: #996300;
+  --color-accent-700: #855300;
+
+  /* Teks & permukaan (memenuhi kontras WCAG AA >= 4.5:1 di permukaan terang & brand-50) */
   --color-ink: #181818;
+  --color-ink-secondary: #334155;
+  --color-ink-muted: #475569;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #f6f8fb;
+  --color-border: #dce4ef;
+
+  /* Radius & bayangan konsisten */
+  --radius-control: 0.5rem;
+  --radius-card: 0.875rem;
+  --radius-media: 1rem;
+  --shadow-card: 0 1px 2px rgb(0 46 105 / 0.05), 0 4px 12px rgb(0 46 105 / 0.04);
+  --shadow-card-hover: 0 4px 12px rgb(0 46 105 / 0.08), 0 12px 24px rgb(0 46 105 / 0.06);
+  --shadow-dropdown: 0 12px 28px -6px rgb(0 46 105 / 0.16), 0 4px 10px -4px rgb(0 46 105 / 0.08);
 }
 
+/* Tata letak & ritme halaman */
 @utility container-page { @apply mx-auto w-full max-w-6xl px-4 sm:px-6; }
-@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-medium transition-colors; }
-@utility btn-primary { @apply btn bg-brand-700 text-white hover:bg-brand-800; }
-@utility btn-accent { @apply btn bg-accent-500 text-ink hover:bg-accent-400; }
-@utility btn-outline { @apply btn border border-brand-700 text-brand-700 hover:bg-brand-50; }
-@utility card { @apply overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm; }
-@utility section-title { @apply mb-8 text-center text-2xl font-bold text-brand-700 sm:text-3xl; }
-@utility input { @apply w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-100; }
+@utility section-pad { @apply py-10 sm:py-14; }
+
+/* Tombol (target sentuh minimum 44px, status disabled & fokus konsisten) */
+@utility btn {
+  @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-(--radius-control) px-5 py-2.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-55;
+}
+@utility btn-primary {
+  @apply btn bg-brand-700 text-white hover:bg-brand-800 active:bg-brand-900 focus-visible:outline-accent-400;
+}
+@utility btn-accent {
+  @apply btn bg-accent-500 text-ink hover:bg-accent-400 active:bg-accent-500;
+}
+@utility btn-outline {
+  @apply btn border border-brand-700 bg-transparent text-brand-700 hover:bg-brand-50 active:bg-brand-100;
+}
+
+/* Kartu & permukaan */
+@utility card {
+  @apply overflow-hidden rounded-(--radius-card) border border-border bg-surface shadow-(--shadow-card);
+}
+@utility card-interactive {
+  @apply card transition-[border-color,box-shadow] duration-200 hover:border-brand-600/50 hover:shadow-(--shadow-card-hover);
+}
+
+/* Skala tipografi bersama */
+@utility section-title {
+  @apply mb-8 text-center text-2xl font-bold tracking-tight text-brand-800 sm:text-3xl;
+}
+@utility page-heading {
+  @apply text-2xl font-bold tracking-tight text-brand-800 sm:text-3xl;
+}
+@utility back-link {
+  @apply inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-brand-700 transition-colors hover:text-brand-800 hover:underline;
+}
+
+/* Input formulir (target sentuh minimum 44px, status invalid & disabled jelas) */
+@utility input {
+  @apply min-h-11 w-full rounded-(--radius-control) border border-slate-300 bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-slate-500 transition-colors focus:border-brand-700 focus:outline-none focus:ring-3 focus:ring-brand-100 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-ink-muted aria-[invalid=true]:border-red-600 aria-[invalid=true]:focus:border-red-700 aria-[invalid=true]:focus:ring-red-100;
+}
+
+/* Fokus pada latar gelap / warna merek */
+@utility focus-on-dark {
+  @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-400;
+}
 
 @layer base {
-  html { scroll-behavior: smooth; }
-  body { @apply bg-white text-ink antialiased; }
-  :focus-visible { @apply outline-2 outline-offset-2 outline-brand-700; }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-surface text-ink antialiased;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-700;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
 }
 
 @layer components {
   /* HTML dari API (sudah dibersihkan server). */
-  .prose-html { @apply leading-relaxed text-slate-800; }
+  .prose-html { @apply text-[0.9375rem] leading-7 text-ink-secondary sm:text-base; }
+  .prose-html > :last-child { @apply mb-0; }
   .prose-html :where(p, ul, ol, table, blockquote) { @apply mb-4; }
-  .prose-html :where(h1, h2, h3, h4) { @apply mt-6 mb-3 font-bold text-brand-800; }
-  .prose-html :where(ul) { @apply list-disc pl-6; }
-  .prose-html :where(ol) { @apply list-decimal pl-6; }
-  .prose-html :where(a) { @apply text-brand-700 underline; }
-  .prose-html :where(img) { @apply my-4 h-auto max-w-full rounded-lg; }
-  .prose-html :where(table) { @apply w-full border-collapse text-sm; }
-  .prose-html :where(td, th) { @apply border border-slate-200 px-2 py-1; }
-  .prose-html :where(blockquote) { @apply border-l-4 border-accent-500 pl-4 italic; }
+  .prose-html :where(h1, h2) { @apply mt-7 mb-3 text-xl font-bold tracking-tight text-brand-800; }
+  .prose-html :where(h3) { @apply mt-6 mb-2.5 text-lg font-bold text-brand-800; }
+  .prose-html :where(h4) { @apply mt-5 mb-2 text-base font-bold text-brand-800; }
+  .prose-html :where(ul) { @apply list-disc space-y-1.5 pl-6; }
+  .prose-html :where(ol) { @apply list-decimal space-y-1.5 pl-6; }
+  .prose-html :where(a) { @apply font-medium text-brand-700 underline decoration-brand-700/40 underline-offset-2 hover:text-brand-800 hover:decoration-brand-800; }
+  .prose-html :where(img) { @apply my-5 h-auto max-w-full rounded-(--radius-media); }
+  .prose-html :where(table) { @apply block w-full overflow-x-auto border-collapse text-sm; }
+  .prose-html :where(th) { @apply border border-border bg-surface-subtle px-3 py-2 text-left font-semibold text-ink; }
+  .prose-html :where(td) { @apply border border-border px-3 py-2; }
+  .prose-html :where(blockquote) { @apply rounded-r-lg border-l-4 border-accent-500 bg-surface-subtle py-3 pr-4 pl-4 italic text-ink-secondary; }
 }
 
 .scrollbar-none { scrollbar-width: none; }

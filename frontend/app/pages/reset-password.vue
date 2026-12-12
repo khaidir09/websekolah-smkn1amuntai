@@ -41,21 +41,21 @@ async function submit() {
 <template>
   <AuthCard title="Buat Password Baru" :subtitle="email ? `Untuk akun ${email}` : undefined">
     <FormAlert v-if="!token || !email" type="error">
-      Tautan tidak lengkap. Buka lagi tautan dari email, atau <NuxtLink to="/lupa-password" class="underline">minta tautan baru</NuxtLink>.
+      Tautan tidak lengkap. Buka lagi tautan dari email, atau <NuxtLink to="/lupa-password" class="font-medium underline">minta tautan baru</NuxtLink>.
     </FormAlert>
     <template v-else>
       <FormAlert v-if="message" type="error" class="mb-4">
-        {{ message }} <NuxtLink to="/lupa-password" class="underline">Minta tautan baru</NuxtLink>
+        {{ message }} <NuxtLink to="/lupa-password" class="font-medium underline">Minta tautan baru</NuxtLink>
       </FormAlert>
       <form class="space-y-5" novalidate @submit.prevent="submit">
         <input type="email" name="email" :value="email" autocomplete="username" class="hidden" readonly>
         <div>
-          <label for="reset-password" class="mb-1 block text-sm font-medium">Password baru</label>
+          <label for="reset-password" class="mb-1.5 block text-sm font-medium text-ink">Password baru</label>
           <input id="reset-password" v-model="form.password" type="password" name="password" required minlength="8" autocomplete="new-password" class="input" :aria-invalid="!!errors.password" aria-describedby="reset-password-hint">
-          <p id="reset-password-hint" class="mt-1 text-sm" :class="errors.password ? 'text-red-600' : 'text-slate-500'">{{ errors.password?.[0] ?? 'Minimal 8 karakter.' }}</p>
+          <p id="reset-password-hint" class="mt-1.5 text-sm" :class="errors.password ? 'text-red-700' : 'text-ink-muted'">{{ errors.password?.[0] ?? 'Minimal 8 karakter.' }}</p>
         </div>
         <div>
-          <label for="reset-password-confirm" class="mb-1 block text-sm font-medium">Ulangi password baru</label>
+          <label for="reset-password-confirm" class="mb-1.5 block text-sm font-medium text-ink">Ulangi password baru</label>
           <input id="reset-password-confirm" v-model="form.password_confirmation" type="password" name="password_confirmation" required autocomplete="new-password" class="input">
         </div>
         <button type="submit" class="btn-primary w-full" :disabled="sending">{{ sending ? 'Menyimpan…' : 'Simpan password' }}</button>

@@ -3,17 +3,17 @@ withDefaults(defineProps<{ name: string, avatarUrl: string | null, caption?: str
 </script>
 
 <template>
-  <div class="card flex flex-col items-center p-5 text-center">
+  <div class="card flex flex-col items-center p-5 text-center sm:p-6">
     <img
       :src="avatarUrl || '/images/avatar-default.webp'"
       :alt="`Foto ${name}`"
       width="112"
       height="112"
-      class="size-28 rounded-full bg-slate-100 object-cover"
+      class="size-24 rounded-full bg-surface-subtle object-cover ring-3 ring-brand-100 sm:size-28"
       :loading="eager ? 'eager' : 'lazy'"
     >
-    <p v-if="caption" class="mt-4 text-sm font-medium text-accent-700">{{ caption }}</p>
-    <component :is="heading" class="mt-1 font-bold text-ink">{{ name }}</component>
-    <p v-if="detail" class="mt-1 text-sm text-slate-500">{{ detail }}</p>
+    <p v-if="caption" class="mt-4 text-xs font-semibold text-accent-700 sm:text-sm">{{ caption }}</p>
+    <component :is="heading" class="mt-1.5 text-base font-bold leading-snug text-ink">{{ name }}</component>
+    <p v-if="detail" class="mt-1.5 text-sm text-ink-muted tabular-nums">{{ detail }}</p>
   </div>
 </template>

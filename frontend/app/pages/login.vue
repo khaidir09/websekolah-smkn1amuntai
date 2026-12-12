@@ -51,26 +51,28 @@ async function submit() {
     <FormAlert v-if="message" type="error" class="mb-4">{{ message }}</FormAlert>
     <form class="space-y-5" novalidate @submit.prevent="submit">
       <div>
-        <label for="login-email" class="mb-1 block text-sm font-medium">Email</label>
+        <label for="login-email" class="mb-1.5 block text-sm font-medium text-ink">Email</label>
         <input id="login-email" v-model="form.email" type="email" name="email" required autocomplete="username" inputmode="email" class="input" :aria-invalid="!!errors.email" aria-describedby="login-email-err">
-        <p v-if="errors.email" id="login-email-err" class="mt-1 text-sm text-red-600">{{ errors.email[0] }}</p>
+        <p v-if="errors.email" id="login-email-err" class="mt-1.5 text-sm text-red-700">{{ errors.email[0] }}</p>
       </div>
       <div>
-        <label for="login-password" class="mb-1 block text-sm font-medium">Password</label>
+        <label for="login-password" class="mb-1.5 block text-sm font-medium text-ink">Password</label>
         <input id="login-password" v-model="form.password" type="password" name="password" required autocomplete="current-password" class="input" :aria-invalid="!!errors.password" aria-describedby="login-password-err">
-        <p v-if="errors.password" id="login-password-err" class="mt-1 text-sm text-red-600">{{ errors.password[0] }}</p>
+        <p v-if="errors.password" id="login-password-err" class="mt-1.5 text-sm text-red-700">{{ errors.password[0] }}</p>
       </div>
       <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
-        <label class="flex items-center gap-2">
-          <input v-model="form.remember" type="checkbox" name="remember" class="size-4">
-          Ingat saya
+        <label class="inline-flex min-h-11 cursor-pointer items-center gap-2.5 text-ink-secondary">
+          <input v-model="form.remember" type="checkbox" name="remember" class="size-4.5 rounded accent-brand-700">
+          <span>Ingat saya</span>
         </label>
-        <NuxtLink to="/lupa-password" class="text-brand-700 underline">Lupa password?</NuxtLink>
+        <NuxtLink to="/lupa-password" class="inline-flex min-h-11 items-center font-medium text-brand-700 underline hover:text-brand-800">
+          Lupa password?
+        </NuxtLink>
       </div>
       <button type="submit" class="btn-primary w-full" :disabled="sending">{{ sending ? 'Memproses…' : 'Masuk' }}</button>
     </form>
-    <p class="mt-6 text-sm text-slate-600">
-      Siswa baru atau belum punya password? <NuxtLink to="/lupa-password" class="text-brand-700 underline">Aktifkan akun</NuxtLink> dengan email yang terdaftar di sekolah.
+    <p class="mt-6 border-t border-border pt-5 text-sm leading-relaxed text-ink-muted">
+      Siswa baru atau belum punya password? <NuxtLink to="/lupa-password" class="font-medium text-brand-700 underline hover:text-brand-800">Aktifkan akun</NuxtLink> dengan email yang terdaftar di sekolah.
     </p>
   </AuthCard>
 </template>

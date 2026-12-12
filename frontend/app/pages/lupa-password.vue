@@ -34,13 +34,15 @@ async function submit() {
       <FormAlert v-if="message" type="error" class="mb-4">{{ message }}</FormAlert>
       <form class="space-y-5" novalidate @submit.prevent="submit">
         <div>
-          <label for="forgot-email" class="mb-1 block text-sm font-medium">Email</label>
+          <label for="forgot-email" class="mb-1.5 block text-sm font-medium text-ink">Email</label>
           <input id="forgot-email" v-model="email" type="email" name="email" required autocomplete="email" inputmode="email" class="input" :aria-invalid="!!errors.email" aria-describedby="forgot-email-err">
-          <p v-if="errors.email" id="forgot-email-err" class="mt-1 text-sm text-red-600">{{ errors.email[0] }}</p>
+          <p v-if="errors.email" id="forgot-email-err" class="mt-1.5 text-sm text-red-700">{{ errors.email[0] }}</p>
         </div>
         <button type="submit" class="btn-primary w-full" :disabled="sending">{{ sending ? 'Mengirim…' : 'Kirim tautan' }}</button>
       </form>
     </template>
-    <p class="mt-6 text-sm"><NuxtLink to="/login" class="text-brand-700 underline">Kembali ke halaman masuk</NuxtLink></p>
+    <div class="mt-6 border-t border-border pt-4">
+      <NuxtLink to="/login" class="back-link">‹ Kembali ke halaman masuk</NuxtLink>
+    </div>
   </AuthCard>
 </template>

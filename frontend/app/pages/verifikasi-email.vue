@@ -57,7 +57,7 @@ async function resend() {
 
 <template>
   <AuthCard title="Verifikasi Email">
-    <div v-if="state === 'verifying'" class="text-slate-600" role="status">Memverifikasi email…</div>
+    <LoadingState v-if="state === 'verifying'" label="Memverifikasi email…" />
     <template v-else-if="user?.email_verified">
       <FormAlert type="success">Email {{ user.email }} sudah terverifikasi.</FormAlert>
       <a v-if="isExternal(next)" :href="next" class="btn-primary mt-6 w-full">Lanjutkan</a>
@@ -65,15 +65,15 @@ async function resend() {
     </template>
     <template v-else-if="user">
       <FormAlert v-if="state === 'invalid'" type="error" class="mb-4">Tautan verifikasi tidak valid atau sudah kedaluwarsa. Kirim ulang tautan di bawah.</FormAlert>
-      <p class="text-sm text-slate-700">
+      <p class="text-sm leading-relaxed text-ink-secondary">
         Halaman ini memerlukan email yang sudah diverifikasi. Buka tautan verifikasi yang kami kirim ke
-        <strong>{{ user.email }}</strong>.
+        <strong class="text-ink">{{ user.email }}</strong>.
       </p>
       <FormAlert v-if="sent" type="success" class="mt-4">Tautan verifikasi baru sudah dikirim. Periksa juga folder spam.</FormAlert>
       <FormAlert v-if="message" type="error" class="mt-4">{{ message }}</FormAlert>
       <button type="button" class="btn-primary mt-6 w-full" :disabled="sending" @click="resend">{{ sending ? 'Mengirim…' : 'Kirim ulang tautan verifikasi' }}</button>
-      <p v-if="accountPath" class="mt-4 text-sm text-slate-600">
-        Email salah? <NuxtLink :to="accountPath" class="text-brand-700 underline">Ganti email di Akun Saya</NuxtLink>.
+      <p v-if="accountPath" class="mt-5 border-t border-border pt-4 text-sm text-ink-muted">
+        Email salah? <NuxtLink :to="accountPath" class="font-medium text-brand-700 underline hover:text-brand-800">Ganti email di Akun Saya</NuxtLink>.
       </p>
     </template>
   </AuthCard>

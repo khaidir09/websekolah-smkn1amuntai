@@ -43,14 +43,22 @@ useHead({
 <template>
   <article>
     <PageHeader :title="news.title">
-      <time v-if="news.created_at" :datetime="news.created_at" class="mt-2 block text-sm text-brand-100">{{ formatDate(news.created_at) }}</time>
+      <time v-if="news.created_at" :datetime="news.created_at" class="mt-2.5 block text-sm text-brand-100">{{ formatDate(news.created_at) }}</time>
     </PageHeader>
-    <div class="container-page max-w-3xl py-12">
-      <img v-if="news.photo_url" :src="news.photo_url" :alt="news.title" width="960" height="600" class="mb-8 w-full rounded-2xl bg-slate-100 object-cover" fetchpriority="high">
+    <div class="container-page section-pad max-w-3xl">
+      <img
+        v-if="news.photo_url"
+        :src="news.photo_url"
+        :alt="news.title"
+        width="960"
+        height="600"
+        class="mb-8 aspect-[16/10] w-full rounded-(--radius-media) border border-border bg-surface-subtle object-cover shadow-(--shadow-card)"
+        fetchpriority="high"
+      >
       <ProseHtml :html="news.description" />
       <a v-if="news.link_facebook" :href="news.link_facebook" target="_blank" rel="noopener" class="btn-outline mt-8">Lihat di Facebook</a>
-      <div class="mt-10">
-        <NuxtLink to="/berita-sekolah" class="text-sm text-brand-700 underline">‹ Kembali ke Berita Sekolah</NuxtLink>
+      <div class="mt-10 border-t border-border pt-6">
+        <NuxtLink to="/berita-sekolah" class="back-link">‹ Kembali ke Berita Sekolah</NuxtLink>
       </div>
     </div>
   </article>

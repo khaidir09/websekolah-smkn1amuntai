@@ -13,7 +13,7 @@ usePageSeo(() => ({
 <template>
   <div>
     <PageHeader title="Informasi Sekolah" />
-    <div class="container-page max-w-4xl py-12">
+    <div class="container-page section-pad max-w-4xl">
       <div v-if="data.data.length" class="space-y-4">
         <InformationItem v-for="item in data.data" :key="item.id" :item="item" />
       </div>

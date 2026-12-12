@@ -20,14 +20,16 @@ usePageSeo(() => ({
 <template>
   <div>
     <PageHeader :title="info.title">
-      <time v-if="info.created_at" :datetime="info.created_at" class="mt-2 block text-sm text-brand-100">{{ formatDate(info.created_at) }}</time>
+      <time v-if="info.created_at" :datetime="info.created_at" class="mt-2.5 block text-sm text-brand-100">{{ formatDate(info.created_at) }}</time>
     </PageHeader>
-    <article class="container-page max-w-3xl py-12">
+    <article class="container-page section-pad max-w-3xl">
       <ProseHtml :html="info.description" />
       <div v-if="info.document_url" class="mt-8">
         <a :href="info.document_url" target="_blank" rel="noopener" class="btn-primary">Unduh Lampiran</a>
       </div>
-      <NuxtLink to="/informasi-sekolah" class="mt-10 inline-block text-sm text-brand-700 underline">‹ Kembali ke Informasi Sekolah</NuxtLink>
+      <div class="mt-10 border-t border-border pt-6">
+        <NuxtLink to="/informasi-sekolah" class="back-link">‹ Kembali ke Informasi Sekolah</NuxtLink>
+      </div>
     </article>
   </div>
 </template>

@@ -24,37 +24,37 @@ useAccountPage(() => (data.value ? `E-Learning ${data.value.course.name}` : 'E-L
 <template>
   <div class="space-y-6">
     <div>
-      <NuxtLink to="/e-learning" class="text-sm text-brand-700 underline">‹ Semua mata pelajaran</NuxtLink>
-      <h1 class="mt-2 text-2xl font-bold text-brand-700">{{ data?.course.name ?? 'E-Learning' }}</h1>
+      <NuxtLink to="/e-learning" class="back-link">‹ Semua mata pelajaran</NuxtLink>
+      <h1 class="page-heading mt-1">{{ data?.course.name ?? 'E-Learning' }}</h1>
     </div>
-    <p v-if="status === 'pending' && !data" class="text-slate-500" role="status">Memuat…</p>
+    <LoadingState v-if="status === 'pending' && !data" label="Memuat daftar materi…" />
     <FormAlert v-else-if="error" type="error">
-      Materi tidak bisa dimuat. <button type="button" class="underline" @click="refresh()">Coba lagi</button>
+      Materi tidak bisa dimuat. <button type="button" class="font-medium underline" @click="refresh()">Coba lagi</button>
     </FormAlert>
     <template v-else-if="data">
       <EmptyState v-if="!data.data.length" message="Belum ada materi untuk mata pelajaran ini." />
       <template v-else>
         <!-- Desktop: tabel -->
-        <div class="card hidden md:block">
+        <div class="card hidden overflow-x-auto md:block">
           <table class="w-full text-left text-sm">
-            <thead class="bg-accent-500 text-ink">
+            <thead class="bg-brand-800 text-white">
               <tr>
-                <th scope="col" class="px-4 py-3">Judul Materi</th>
-                <th scope="col" class="px-4 py-3">Guru</th>
-                <th scope="col" class="px-4 py-3">Kelas</th>
-                <th scope="col" class="px-4 py-3">Jurusan</th>
-                <th scope="col" class="px-4 py-3">Tanggal</th>
-                <th scope="col" class="px-4 py-3"><span class="sr-only">Aksi</span></th>
+                <th scope="col" class="px-4 py-3.5 font-semibold">Judul Materi</th>
+                <th scope="col" class="px-4 py-3.5 font-semibold">Guru</th>
+                <th scope="col" class="px-4 py-3.5 font-semibold">Kelas</th>
+                <th scope="col" class="px-4 py-3.5 font-semibold">Jurusan</th>
+                <th scope="col" class="px-4 py-3.5 font-semibold">Tanggal</th>
+                <th scope="col" class="px-4 py-3.5"><span class="sr-only">Aksi</span></th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-slate-100">
-              <tr v-for="item in data.data" :key="item.id">
-                <td class="px-4 py-3 font-medium">{{ item.title }}</td>
-                <td class="px-4 py-3">{{ item.teacher ?? '-' }}</td>
-                <td class="px-4 py-3">{{ item.class ?? '-' }}</td>
-                <td class="px-4 py-3">{{ item.competency ?? '-' }}</td>
-                <td class="px-4 py-3 whitespace-nowrap">{{ formatDate(item.published_at) }}</td>
-                <td class="px-4 py-3 text-right"><a :href="item.file_url" class="btn-outline px-3 py-1.5">Unduh</a></td>
+            <tbody class="divide-y divide-border bg-surface">
+              <tr v-for="item in data.data" :key="item.id" class="transition-colors hover:bg-brand-50/40">
+                <td class="px-4 py-3 font-medium text-ink">{{ item.title }}</td>
+                <td class="px-4 py-3 text-ink-secondary">{{ item.teacher ?? '-' }}</td>
+                <td class="px-4 py-3 text-ink-secondary">{{ item.class ?? '-' }}</td>
+                <td class="px-4 py-3 text-ink-secondary">{{ item.competency ?? '-' }}</td>
+                <td class="px-4 py-3 whitespace-nowrap text-ink-muted tabular-nums">{{ formatDate(item.published_at) }}</td>
+                <td class="px-4 py-2.5 text-right"><a :href="item.file_url" class="btn-outline px-3.5">Unduh</a></td>
               </tr>
             </tbody>
           </table>
@@ -62,9 +62,9 @@ useAccountPage(() => (data.value ? `E-Learning ${data.value.course.name}` : 'E-L
         <!-- Mobile: kartu -->
         <ul class="space-y-3 md:hidden">
           <li v-for="item in data.data" :key="item.id" class="card p-4">
-            <p class="font-medium">{{ item.title }}</p>
-            <p class="mt-1 text-sm text-slate-600">{{ item.teacher ?? '-' }} · Kelas {{ item.class ?? '-' }} · {{ item.competency ?? '-' }}</p>
-            <p class="mt-1 text-xs text-slate-500">{{ formatDate(item.published_at) }}</p>
+            <p class="font-semibold text-ink">{{ item.title }}</p>
+            <p class="mt-1 text-sm text-ink-secondary">{{ item.teacher ?? '-' }} · Kelas {{ item.class ?? '-' }} · {{ item.competency ?? '-' }}</p>
+            <p class="mt-1 text-xs text-ink-muted tabular-nums">{{ formatDate(item.published_at) }}</p>
             <a :href="item.file_url" class="btn-outline mt-3 w-full">Unduh</a>
           </li>
         </ul>
