@@ -20,6 +20,13 @@ use Laravel\Fortify\LoginRateLimiter;
 
 class FortifyServiceProvider extends ServiceProvider
 {
+    /** Route Fortify => nama rate limiter. */
+    public const THROTTLED_ROUTES = [
+        'password.email' => 'password-reset',
+        'password.update' => 'password-reset',
+        'user-password.update' => 'password-reset',
+    ];
+
     public function register(): void
     {
         $this->app->bind(SuccessfulPasswordResetLinkRequestResponse::class, PasswordResetLinkResponse::class);
@@ -51,5 +58,19 @@ class FortifyServiceProvider extends ServiceProvider
             ->by(app(LoginRateLimiter::class)->throttleKeyFor($request))
             ->response(fn ($request, array $headers) => response()->json(
                 ['message' => __('auth.throttle', ['seconds' => $headers['Retry-After'] ?? 60])], 429, $headers)));
+
+        // Fortify tidak memberi limiter untuk route berikut, jadi throttle dipasang setelah rutenya terdaftar.
+        RateLimiter::for('password-reset', fn (Request $request) => [
+            Limit::perMinute(5)->by('minute:'.$request->ip()),
+            Limit::perHour(30)->by('hour:'.$request->ip()),
+        ]);
+
+        $this->app->booted(function () {
+            $routes = $this->app['router']->getRoutes();
+            $routes->refreshNameLookups();
+            foreach (self::THROTTLED_ROUTES as $name => $limiter) {
+                $routes->getByName($name)?->middleware('throttle:'.$limiter);
+            }
+        });
     }
 }

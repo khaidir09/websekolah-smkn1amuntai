@@ -13,11 +13,13 @@ class ClassRoom extends Model
 
     protected $fillable = ['name', 'users_id', 'competencies_id'];
 
+    /** @return BelongsTo<Competency, $this> */
     public function competency(): BelongsTo
     {
         return $this->belongsTo(Competency::class, 'competencies_id');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'users_id');

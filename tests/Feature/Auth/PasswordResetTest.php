@@ -1,7 +1,7 @@
 <?php
 
 use App\Models\User;
-use Illuminate\Auth\Notifications\ResetPassword;
+use App\Notifications\Auth\QueuedResetPassword;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 
@@ -10,7 +10,7 @@ beforeEach(fn () => config(['app.frontend_url' => 'https://www.smkn1amuntai.sch.
 function resetTokenFor(User $user): string
 {
     $token = null;
-    Notification::assertSentTo($user, ResetPassword::class, function ($n) use (&$token) {
+    Notification::assertSentTo($user, QueuedResetPassword::class, function ($n) use (&$token) {
         $token = $n->token;
 
         return true;
@@ -25,7 +25,7 @@ it('sends a reset link pointing to the frontend', function () {
 
     $this->postJson('/api/v1/auth/forgot-password', ['email' => $u->email])->assertOk();
 
-    Notification::assertSentTo($u, ResetPassword::class, function ($n) use ($u) {
+    Notification::assertSentTo($u, QueuedResetPassword::class, function ($n) use ($u) {
         return str_starts_with($n->toMail($u)->actionUrl, 'https://www.smkn1amuntai.sch.id/reset-password?token=');
     });
 });
@@ -40,7 +40,7 @@ it('answers unknown emails exactly like known ones', function () {
     expect($unknown->status())->toBe($known->status())
         ->and($unknown->json())->toBe($known->json())
         ->and($known->json('message'))->toBe(__('passwords.sent_generic'));
-    Notification::assertSentTimes(ResetPassword::class, 1);
+    Notification::assertSentTimes(QueuedResetPassword::class, 1);
 });
 
 it('answers throttled requests with the same generic response', function () {
@@ -51,7 +51,7 @@ it('answers throttled requests with the same generic response', function () {
     $second = $this->postJson('/api/v1/auth/forgot-password', ['email' => $u->email]);
 
     expect($second->status())->toBe($first->status())->and($second->json())->toBe($first->json());
-    Notification::assertSentTimes(ResetPassword::class, 1);
+    Notification::assertSentTimes(QueuedResetPassword::class, 1);
 });
 
 it('resets the password, verifies the email, and stores the token in password_resets', function () {
