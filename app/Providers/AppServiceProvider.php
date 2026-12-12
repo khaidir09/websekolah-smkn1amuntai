@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Auth\LegacyAwareUserProvider;
 use App\Enums\Role;
+use App\Http\Responses\FilamentLogoutResponse;
 use App\Models\Achievement;
 use App\Models\Agenda;
 use App\Models\Banner;
@@ -30,6 +31,7 @@ use App\Models\Vision;
 use App\Policies\AdminOnlyPolicy;
 use App\Policies\DownloadPolicy;
 use App\Policies\EditorialPolicy;
+use Filament\Auth\Http\Responses\Contracts\LogoutResponse;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -45,7 +47,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(LogoutResponse::class, FilamentLogoutResponse::class);
     }
 
     /**
