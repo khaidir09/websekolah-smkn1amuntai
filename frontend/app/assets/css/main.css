@@ -62,7 +62,7 @@
   @apply overflow-hidden rounded-(--radius-card) border border-border bg-surface shadow-(--shadow-card);
 }
 @utility card-interactive {
-  @apply card transition-[border-color,box-shadow] duration-200 hover:border-brand-600/50 hover:shadow-(--shadow-card-hover);
+  @apply card transition-[border-color,box-shadow] duration-200 hover:border-brand-600/50 hover:shadow-(--shadow-card-hover) focus-visible:border-brand-700 has-[:focus-visible]:border-brand-700 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand-700;
 }
 
 /* Skala tipografi bersama */
