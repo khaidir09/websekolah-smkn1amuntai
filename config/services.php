@@ -21,10 +21,9 @@ return [
         'purge_token' => env('FRONTEND_PURGE_TOKEN'),
     ],
 
-    // Statistik beranda (JSON publik dari SIM sekolah). Kosong = pakai data lokal (isian manual / akun guru & TAS).
+    // Statistik peserta didik aktif untuk beranda (JSON publik dari SIM sekolah). Kosong = pakai isian manual.
     'sim' => [
         'student_stats_url' => env('SIM_STUDENT_STATS_URL', 'https://sim.smkn1amuntai.sch.id/api/index.php?action=statistik_murid_publik'),
-        'employee_stats_url' => env('SIM_EMPLOYEE_STATS_URL', 'https://sim.smkn1amuntai.sch.id/api/index.php?action=statistik_gtk_publik'),
     ],
 
     'turnstile' => [
